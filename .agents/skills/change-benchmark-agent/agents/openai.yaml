@@ -1,0 +1,4 @@
+interface:
+  display_name: "Change Benchmark Agent"
+  short_description: "Switch a CLI target and verify recording through Kimix"
+  default_prompt: "Use $change-benchmark-agent to replace one benchmark client and verify both clients through Kimix middle with a local mock."

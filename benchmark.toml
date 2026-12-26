@@ -1,0 +1,53 @@
+# Portable defaults. Put machine-specific changes in benchmark.local.toml.
+# Paths start at the benchmark checkout unless a different base is noted.
+[paths]
+questions = "bench_questions.json"
+env_root = ".be"
+results_root = "bench_results"
+test_venv = ".venv"
+provider_config = "../k32.json"  # filename only, never put credentials in this file
+
+[run]
+agents = ["kimix", "nouphi"]
+tasks = "all"
+seeds = 1
+workers = 6
+order_seed = 20261223
+agent_timeout = 1800
+# Permit only these known reference failures to be skipped.
+allowed_skips = ["T01", "T08"]
+
+[middle]
+# repo defaults to the Kimix checkout. Set it to pin the recorder independently.
+python = ".venv/Scripts/python.exe"   # relative to the recorder repo
+source = "src"                       # relative to the recorder repo
+model_alias = "k32"
+startup_timeout = 90
+analyze_max_requests = 500
+
+# Agent executables resolve against their own repos. Set an absolute executable
+# for a standalone build. The recorder never uses a client executable override.
+[agents.kimix]
+adapter = "kimix"
+label = "Kimix"
+repo = "../kimi-agent"
+executable = ".venv/Scripts/python.exe"
+args = ["--no_color"]
+tools_dir = "~/.kimi/bin"
+tools = ["rg.exe", "rtk.exe", "coreutils.exe"]
+
+[agents.nouphi]
+adapter = "nouphi"
+label = "Nouphi Dev"
+repo = "../nouphi/dev"
+executable = "src/backend/dev/cli/bin/Release/net11.0/Nouphi.Dev.Cli.exe"
+args = ["--json"]
+probe_timeout = 30
+session_timeout = 30
+
+# Optional keys on either profile. Omitted model settings follow the provider.
+# timeout = 900
+# max_context_size = 128000
+# thinking = true
+# thinking_effort = "medium"
+# reasoning_key = "reasoning_content"

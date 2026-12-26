@@ -1,0 +1,24 @@
+[run]
+data_file = .be/.coverage
+source =
+    agent
+    bench_config
+    bench_evidence
+    bench_clients
+    bench_relay
+    bench_mock
+    _reset_env_tmp
+    run_all_bench
+    prepare_env
+    reset_env
+    windows_job
+    verify_bench
+    cli_check
+    analyze_results
+    audit_results
+    repair_sessions
+    build_report
+
+[report]
+show_missing = True
+precision = 2

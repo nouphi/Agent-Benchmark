@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run Agent Benchmark"
+  short_description: "Plan, run and audit Windows CLI benchmarks"
+  default_prompt: "Use $run-agent-benchmark to plan the full suite and run a two-task mock with both installed agents."
