@@ -1,0 +1,91 @@
+{
+  "provenance_id": "sympy__sympy-19495",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/sympy/sympy",
+  "base_commit": "25fbcce5b1a4c7e3956e6062930f4a44ce95a632",
+  "evidence": {
+    "labels": [
+      "F2.5"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "<15 min fix",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "sympy/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/sympy/sets/tests/test_conditionset.py b/sympy/sets/tests/test_conditionset.py\n--- a/sympy/sets/tests/test_conditionset.py\n+++ b/sympy/sets/tests/test_conditionset.py\n@@ -1,7 +1,7 @@\n from sympy.sets import (ConditionSet, Intersection, FiniteSet,\n-    EmptySet, Union, Contains)\n-from sympy import (Symbol, Eq, S, Abs, sin, pi, Interval,\n-    And, Mod, oo, Function)\n+    EmptySet, Union, Contains, imageset)\n+from sympy import (Symbol, Eq, S, Abs, sin, asin, pi, Interval,\n+    And, Mod, oo, Function, Lambda)\n from sympy.testing.pytest import raises, XFAIL, warns_deprecated_sympy\n \n \n@@ -125,10 +125,18 @@ def test_subs_CondSet():\n     assert ConditionSet(\n         n, n < x, Interval(0, oo)).subs(x, p) == Interval(0, oo)\n     assert ConditionSet(\n-        n, n < x, Interval(-oo, 0)).subs(x, p) == S.EmptySet\n+        n, n < x, Interval(-oo, 0)).subs(x, p) == Interval(-oo, 0)\n+\n     assert ConditionSet(f(x), f(x) < 1, {w, z}\n         ).subs(f(x), y) == ConditionSet(y, y < 1, {w, z})\n \n+    # issue 17341\n+    k = Symbol('k')\n+    img1 = imageset(Lambda(k, 2*k*pi + asin(y)), S.Integers)\n+    img2 = imageset(Lambda(k, 2*k*pi + asin(S.One/3)), S.Integers)\n+    assert ConditionSet(x, Contains(\n+        y, Interval(-1,1)), img1).subs(y, S.One/3).dummy_eq(img2)\n+\n \n def test_subs_CondSet_tebr():\n     with warns_deprecated_sympy():\n",
+  "source_patch_stats": {
+    "source_files": {
+      "sympy/sets/conditionset.py": {
+        "add": 10,
+        "del": 9
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 10,
+    "source_deleted": 9,
+    "all_modified_files": [
+      "sympy/sets/conditionset.py"
+    ]
+  },
+  "f2p": [
+    "test_subs_CondSet"
+  ],
+  "p2p": [
+    "test_CondSet",
+    "test_CondSet_intersect",
+    "test_issue_9849",
+    "test_simplified_FiniteSet_in_CondSet",
+    "test_free_symbols",
+    "test_subs_CondSet_tebr",
+    "test_dummy_eq",
+    "test_contains"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "bin/test",
+      "-C",
+      "--verbose",
+      "sympy/sets/tests/test_conditionset.py"
+    ],
+    "env": {
+      "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "{verifier_dir}",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "sympy_bin_test",
+      "require_returncode": 0,
+      "f2p_names": [
+        "test_subs_CondSet"
+      ],
+      "note": "F2P bare function names must appear in verbose stdout/stderr; whole target test file must pass (exit 0)."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_sympy",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "sympy_bin_test",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

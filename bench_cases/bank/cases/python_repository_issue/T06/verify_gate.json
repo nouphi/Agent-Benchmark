@@ -1,0 +1,144 @@
+{
+  "provenance_id": "sympy__sympy-23262",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/sympy/sympy",
+  "base_commit": "fdc707f73a65a429935c01532cd3970d3355eab6",
+  "evidence": {
+    "labels": [
+      "F2.5"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "15 min - 1 hour",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "sympy/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/sympy/utilities/tests/test_lambdify.py b/sympy/utilities/tests/test_lambdify.py\n--- a/sympy/utilities/tests/test_lambdify.py\n+++ b/sympy/utilities/tests/test_lambdify.py\n@@ -1192,6 +1192,8 @@ def test_issue_14941():\n     # test tuple\n     f2 = lambdify([x, y], (y, x), 'sympy')\n     assert f2(2, 3) == (3, 2)\n+    f2b = lambdify([], (1,))  # gh-23224\n+    assert f2b() == (1,)\n \n     # test list\n     f3 = lambdify([x, y], [y, x], 'sympy')\n",
+  "source_patch_stats": {
+    "source_files": {
+      "sympy/utilities/lambdify.py": {
+        "add": 2,
+        "del": 2
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 2,
+    "source_deleted": 2,
+    "all_modified_files": [
+      "sympy/utilities/lambdify.py"
+    ]
+  },
+  "f2p": [
+    "test_issue_14941"
+  ],
+  "p2p": [
+    "test_no_args",
+    "test_single_arg",
+    "test_list_args",
+    "test_nested_args",
+    "test_str_args",
+    "test_own_namespace_1",
+    "test_own_namespace_2",
+    "test_own_module",
+    "test_bad_args",
+    "test_atoms",
+    "test_sympy_lambda",
+    "test_math_lambda",
+    "test_mpmath_lambda",
+    "test_number_precision",
+    "test_mpmath_precision",
+    "test_math_transl",
+    "test_mpmath_transl",
+    "test_empty_modules",
+    "test_exponentiation",
+    "test_sqrt",
+    "test_trig",
+    "test_integral",
+    "test_double_integral",
+    "test_vector_simple",
+    "test_vector_discontinuous",
+    "test_trig_symbolic",
+    "test_trig_float",
+    "test_docs",
+    "test_math",
+    "test_sin",
+    "test_matrix",
+    "test_issue9474",
+    "test_sym_single_arg",
+    "test_sym_list_args",
+    "test_sym_integral",
+    "test_namespace_order",
+    "test_imps",
+    "test_imps_errors",
+    "test_imps_wrong_args",
+    "test_lambdify_imps",
+    "test_dummification",
+    "test_curly_matrix_symbol",
+    "test_python_keywords",
+    "test_lambdify_docstring",
+    "test_special_printers",
+    "test_true_false",
+    "test_issue_2790",
+    "test_issue_12092",
+    "test_issue_14911",
+    "test_ITE",
+    "test_Min_Max",
+    "test_issue_12173",
+    "test_sinc_mpmath",
+    "test_lambdify_dummy_arg",
+    "test_lambdify_mixed_symbol_dummy_args",
+    "test_lambdify_inspect",
+    "test_lambdify_Derivative_arg_issue_16468",
+    "test_imag_real",
+    "test_single_e",
+    "test_beta_math",
+    "test_lambdify_cse"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "bin/test",
+      "-C",
+      "--verbose",
+      "sympy/utilities/tests/test_lambdify.py"
+    ],
+    "env": {
+      "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "{verifier_dir}",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "sympy_bin_test",
+      "require_returncode": 0,
+      "f2p_names": [
+        "test_issue_14941"
+      ],
+      "note": "F2P bare function names must appear in verbose stdout/stderr; whole target test file must pass (exit 0)."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_sympy",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "sympy_bin_test",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

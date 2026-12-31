@@ -1,0 +1,110 @@
+{
+  "id": "T07",
+  "title": "SI unit dimension equivalence via equivalent_dims",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_repository_issue",
+  "track": "A_python_repo_issue",
+  "task_category": null,
+  "difficulty_hint": "15 min - 1 hour",
+  "evidence_label": "F2.5",
+  "evidence_labels_all": [
+    "F2.5",
+    "F2.0"
+  ],
+  "prompt": "In the physical units module of this symbolic mathematics library, `SI._collect_factor_and_dimension(expr)` decomposes an expression into its numeric/symbolic scale factor and physical `Dimension`. Adding quantities whose dimensions are compatible after multiplying/dividing units (for example acceleration times time gives velocity) currently raises `ValueError` instead of combining their equivalent dimensions.\n\nRequired behavior:\n- Given the SI unit system (`from sympy.physics.units.systems.si import SI` or the existing `SI` instance in `sympy.physics.units`), define quantities:\n  - `V1 = Quantity('V1')` with dimension `velocity` and scale factor `1 * meter / second`;\n  - `A1 = Quantity('A1')` with dimension `acceleration` and scale factor `1 * meter / second**2`;\n  - `T1 = Quantity('T1')` with dimension `time` and scale factor `1 * second`.\n- Then `expr = A1*T1 + V1` must NOT raise `ValueError` when passed to `SI._collect_factor_and_dimension(expr)`.\n- `SI._collect_factor_and_dimension(expr)` must return a normal `(factor, dimension)` tuple without raising an error, and its returned dimension must be dimensionally equivalent to velocity. In particular, summation of terms should compare dimensions with the unit dimension system's equivalence relation (e.g. `self.get_dimension_system().equivalent_dims(dim, addend_dim)`) rather than raw Python inequality (`dim != addend_dim`), so dimensionally equivalent derived units (`acceleration * time` vs `velocity`) are accepted.\n- Existing dimensionless and single-term unit collection behavior must remain intact (e.g. exponential expressions with dimensionless arguments continue to work).\n\nAllowed edits: implementation `.py` files under `sympy/` only. Do not modify anything under a `tests` directory, `bin/`, or build/package metadata.\n\nVisible regression check (use the preconfigured Python 3.9 interpreter for this workspace):\n`python bin/test -C --verbose sympy/physics/units/tests/test_quantities.py`\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "62cc8bccafbf02edba33429705e0ee3630ecb54cf57a3963568b801b98ac5166",
+  "prompt_utf8_bytes": 2828,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": false,
+  "self_contained_note": "NOT self-contained in JSON: requires external repository checkout at base_commit plus preinstalled dependencies/node_modules/offline Maven repo prepared into a clean template.",
+  "setup": {
+    "type": "repo_template",
+    "files": {},
+    "file_sha256": {},
+    "template": {
+      "repo_url": "https://github.com/sympy/sympy",
+      "base_commit": "e8c22f6eac7314be8d92590bfff92ced79ee03e2"
+    },
+    "repo_url": "https://github.com/sympy/sympy",
+    "base_commit": "e8c22f6eac7314be8d92590bfff92ced79ee03e2",
+    "requires_external_repo_download_at_build_time": true,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": true,
+    "notes": [
+      "Build phase is the ONLY phase allowed network access: fetch repo_url and checkout exact 40-char base_commit with core.autocrlf=false (LF line endings).",
+      "Export a clean source snapshot without .git (or squash to one root commit with no remotes/tags/branches/reflogs) into a read-only clean template directory named by task id.",
+      "Never run editable pip install pointing into a copied run workspace; use shared dependency-only virtualenvs and point PYTHONPATH (or workspace cwd for SymPy bin/test) at each run copy.",
+      "Warm dependency caches in a scratch build copy (Python wheelhouse + shared venv, Maven local repository via gold test run, or npm ci/node_modules from lockfile), then discard all compiled gold artifacts, .pyc, and Maven target/ from the frozen base template.",
+      "Before agent runs: copy clean template into a fresh isolated agent workspace, put runtime binaries/venv Scripts (or bin) and JDK bin on PATH in the child env only, and expose ONLY prompt + workspace to the agent.",
+      "For verification: verify_task copies the pristine clean template again into a separate temp verifier directory and copies ONLY candidate files matching verification.allowed_source.",
+      "Prompt states that the workspace is already prepared with runtime and dependencies; the runner MUST prepare that workspace from the prebuilt template before starting the agent. setup.files is empty because base source is not embedded in JSON."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.9_sympy",
+    "python_version": "3.9",
+    "preinstalled_packages": [
+      "mpmath==1.3.0",
+      "flake8-comprehensions"
+    ],
+    "notes": "CPython 3.9 project-local venv. Dependencies preinstalled offline from a wheelhouse; run with venv python executable directly.",
+    "base_commit_full": "e8c22f6eac7314be8d92590bfff92ced79ee03e2",
+    "repo_url": "https://github.com/sympy/sympy",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.9 (project venv python3.9_sympy)",
+      "git CLI (verifier patch apply only)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py.",
+    "python_runtime_config_key": "python_executables.python3.9_sympy"
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "bin/test",
+      "-C",
+      "--verbose",
+      "sympy/physics/units/tests/test_quantities.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning",
+      "PYTHONNOUSERSITE": "1"
+    },
+    "windows_note": "runner prepends the task Python 3.9 venv Scripts/ directory (or bin/ on POSIX) to PATH"
+  },
+  "provenance": {
+    "provenance_id": "sympy__sympy-24213",
+    "provenance_dataset": "SWE-bench Verified",
+    "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+    "public_manifest_mapping_id": "sympy__sympy-24213",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": {
+      "source_files": {
+        "sympy/physics/units/unitsystem.py": {
+          "add": 1,
+          "del": 1
+        }
+      },
+      "source_file_count": 1,
+      "source_added": 1,
+      "source_deleted": 1,
+      "all_modified_files": [
+        "sympy/physics/units/unitsystem.py"
+      ]
+    },
+    "reference_metrics": null
+  }
+}

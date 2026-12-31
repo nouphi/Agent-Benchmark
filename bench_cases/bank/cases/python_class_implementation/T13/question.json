@@ -1,0 +1,92 @@
+{
+  "id": "T13",
+  "title": "PushBoxGame Sokoban class (ClassEval_71)",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_class_implementation",
+  "track": "B_classeval_class",
+  "task_category": null,
+  "difficulty_hint": "class implementation: 3 methods, ~61 reference LOC, 16 hidden unit tests",
+  "evidence_label": "CE-REF",
+  "evidence_labels_all": [
+    "CE-REF"
+  ],
+  "prompt": "Implement the Python class `PushBoxGame` in the file `solution.py` in your workspace. `solution.py` already contains the required imports, class skeleton, method signatures, and docstrings. Complete the method bodies so the class satisfies the full specification below.\n\n### Class specification and skeleton\n\n```python\nclass PushBoxGame:\n    \"\"\"\n    This class implements a functionality of a sokoban game, where the player needs to move boxes to designated targets in order to win.\n    \"\"\"\n\n    def __init__(self, map):\n        \"\"\"\n        Initialize the push box game with the map and various attributes.\n        :param map: list[str], the map of the push box game, represented as a list of strings. \n            Each character on the map represents a different element, including the following:\n            - '#' represents a wall that neither the player nor the box can pass through;\n            - 'O' represents the initial position of the player;\n            - 'G' represents the target position;\n            - 'X' represents the initial position of the box.\n        >>> map = [\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]   \n        >>> game = PushBoxGame(map)                \n        \"\"\"\n        self.map = map\n        self.player_row = 0\n        self.player_col = 0\n        self.targets = []\n        self.boxes = []\n        self.target_count = 0\n        self.is_game_over = False\n        self.init_game()\n\n    def init_game(self):\n        \"\"\"\n        Initialize the game by setting the positions of the player, targets, and boxes based on the map.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.targets\n        [(3, 3)]\n        >>> game.boxes\n        [(2, 2)]\n        >>> game.player_row\n        1\n        >>> game.player_col\n        1\n        \"\"\"\n\n    def check_win(self):\n        \"\"\"\n        Check if the game is won. The game is won when all the boxes are placed on target positions.\n        And update the value of self.is_game_over.\n        :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.check_win()\n        \"\"\"\n\n\n    def move(self, direction):\n        \"\"\"\n        Move the player based on the specified direction and check if the game is won.\n        :param direction: str, the direction of the player's movement. \n            It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n        :return: True if the game is won, False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n        >>> game.print_map()\n        # # # # # \n        # O     #\n        #   X   #\n        #     G #\n        # # # # #\n        >>> game.move('d')\n        False\n        >>> game.move('s')   \n        False\n        >>> game.move('a')   \n        False\n        >>> game.move('s') \n        False\n        >>> game.move('d') \n        True\n        \"\"\"\n```\n\nAdditional explicit contract rules (all positions are 0-indexed `(row, col)` tuples):\n- Map characters: `'#'` wall, `'O'` initial player position, `'G'` target position, `'X'` initial box position, `' '` empty floor. Note that a box and a target are stored separately in `self.boxes` and `self.targets` (positions as `(row, col)` tuples), not as special combined map glyphs you must invent beyond the rules below.\n- `init_game()` (called by `__init__`) sets `self.player_row`, `self.player_col` to the `'O'` position, populates `self.targets` (all `'G'` positions) and `self.boxes` (all `'X'` positions), sets `self.target_count = len(self.targets)`, and keeps `self.is_game_over = False` on a fresh game.\n- `move(direction)` handles `'w'` (up: row-1), `'s'` (down: row+1), `'a'` (left: col-1), `'d'` (right: col+1). Walls (`'#'` in `self.map`) and board boundaries block movement. Moving into an empty/target floor cell moves the player there. Moving into a cell currently containing a box pushes the box one cell further in the same direction **only if** the destination beyond the box is inside the map, is not a `'#'` wall in `self.map`, and does not already contain another box; if blocked, neither player nor box moves. Unrecognized direction strings (e.g. `'?'`) change nothing and return `False` (when game is not won).\n- After each valid move, `move` updates `self.player_row`, `self.player_col` and `self.boxes`, updates win status via `check_win()`, and returns `True` if the game is now won and `False` otherwise. For the map `[\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]`, executing moves `['d', 's', 'a', 's']` returns `False` each time and then `move('d')` returns `True`.\n- `check_win()` checks whether all target positions are covered by boxes (every target in `self.targets` is in `self.boxes`); when won it sets `self.is_game_over = True` and returns `self.is_game_over` (`False` when not yet won on a fresh game).\n\nA public smoke test script `smoke_check.py` is provided in the workspace. Run it with `python smoke_check.py` (it must exit with code 0 and print nothing on success). Grading runs a separate, larger private `unittest` suite against `solution.py` only.\n\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "56978768190bd101c956761d67ace52f43e5ac28220270af83cd4624d83d888f",
+  "prompt_utf8_bytes": 6063,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": true,
+  "self_contained_note": "All initial workspace files are inline in setup.files; only a Python interpreter is needed.",
+  "setup": {
+    "type": "inline_files",
+    "files": {
+      "solution.py": "class PushBoxGame:\n    \"\"\"\n    This class implements a functionality of a sokoban game, where the player needs to move boxes to designated targets in order to win.\n    \"\"\"\n\n    def __init__(self, map):\n        \"\"\"\n        Initialize the push box game with the map and various attributes.\n        :param map: list[str], the map of the push box game, represented as a list of strings. \n            Each character on the map represents a different element, including the following:\n            - '#' represents a wall that neither the player nor the box can pass through;\n            - 'O' represents the initial position of the player;\n            - 'G' represents the target position;\n            - 'X' represents the initial position of the box.\n        >>> map = [\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]   \n        >>> game = PushBoxGame(map)                \n        \"\"\"\n        self.map = map\n        self.player_row = 0\n        self.player_col = 0\n        self.targets = []\n        self.boxes = []\n        self.target_count = 0\n        self.is_game_over = False\n        self.init_game()\n\n    def init_game(self):\n        \"\"\"\n        Initialize the game by setting the positions of the player, targets, and boxes based on the map.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.targets\n        [(3, 3)]\n        >>> game.boxes\n        [(2, 2)]\n        >>> game.player_row\n        1\n        >>> game.player_col\n        1\n        \"\"\"\n\n    def check_win(self):\n        \"\"\"\n        Check if the game is won. The game is won when all the boxes are placed on target positions.\n        And update the value of self.is_game_over.\n        :return self.is_game_over: True if all the boxes are placed on target positions, or False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"]) \n        >>> game.check_win()\n        \"\"\"\n\n\n    def move(self, direction):\n        \"\"\"\n        Move the player based on the specified direction and check if the game is won.\n        :param direction: str, the direction of the player's movement. \n            It can be 'w', 's', 'a', or 'd' representing up, down, left, or right respectively.\n\n        :return: True if the game is won, False otherwise.\n        >>> game = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])       \n        >>> game.print_map()\n        # # # # # \n        # O     #\n        #   X   #\n        #     G #\n        # # # # #\n        >>> game.move('d')\n        False\n        >>> game.move('s')   \n        False\n        >>> game.move('a')   \n        False\n        >>> game.move('s') \n        False\n        >>> game.move('d') \n        True\n        \"\"\"\n\n",
+      "smoke_check.py": "from solution import *\ng = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])\nassert g.targets == [(3, 3)] and g.boxes == [(2, 2)] and g.target_count == 1\nassert (g.player_row, g.player_col) == (1, 1) and g.is_game_over is False\nassert g.check_win() is False\ng.move('a')\nassert (g.player_row, g.player_col) == (1, 1)\ng.move('?')\nassert g.is_game_over is False\ng2 = PushBoxGame([\"#####\", \"#O  #\", \"# X #\", \"#  G#\", \"#####\"])\nfor m in ['d', 's', 'a', 's']:\n    assert g2.move(m) is False\nassert g2.move('d') is True and g2.is_game_over is True\n"
+    },
+    "file_sha256": {
+      "solution.py": "2e5e33801d63a8e0e991755aed4be24660d9bf988d4e8d80881e03302958f6a1",
+      "smoke_check.py": "a6d45ae2bbd71b2467a7a9e47803b3670bd1147db8ba9c2c5277ac0676a1d99f"
+    },
+    "template": {
+      "kind": "class_skeleton_only",
+      "repo_url": "https://github.com/ClassEval-100/ClassEval",
+      "class_eval_task_index": 71
+    },
+    "repo_url": "https://github.com/ClassEval-100/ClassEval",
+    "base_commit": null,
+    "requires_external_repo_download_at_build_time": false,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": false,
+    "notes": [
+      "Workspace is fully specified by setup.files (solution.py public skeleton and smoke_check.py); write these files verbatim into a fresh workspace directory.",
+      "template.repo_url for ClassEval is provenance metadata only; downloading ClassEval is NOT required.",
+      "Allowed grading collection is verification.allowed_source (only solution.py); agent edits to smoke_check.py or extra files are ignored by the verifier."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.12_classeval",
+    "python_version": "3.12",
+    "preinstalled_packages": [],
+    "notes": "Standard library only. Verified on CPython 3.12.12. Runs on CPython 3.9+ as well after preflight.",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.12 stdlib (python3.12_classeval)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "smoke_check.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONNOUSERSITE": "1"
+    },
+    "expected_returncode": 0
+  },
+  "provenance": {
+    "provenance_id": "ClassEval_71",
+    "provenance_dataset": "ClassEval",
+    "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+    "public_manifest_mapping_id": "ClassEval_71",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": null,
+    "reference_metrics": {
+      "methods": 3,
+      "reference_loc": 61,
+      "official_test_count": 16
+    }
+  }
+}

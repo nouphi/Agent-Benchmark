@@ -1,0 +1,103 @@
+{
+  "provenance_id": "pytest-dev__pytest-5631",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/pytest-dev/pytest",
+  "base_commit": "cb828ebe70b4fa35cd5f9a7ee024272237eab351",
+  "evidence": {
+    "labels": [
+      "F2.5"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "15 min - 1 hour",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "src/"
+    ],
+    "forbidden_dir_names": [
+      "testing",
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/testing/python/integration.py b/testing/python/integration.py\n--- a/testing/python/integration.py\n+++ b/testing/python/integration.py\n@@ -178,6 +178,34 @@ def test_hello_mock(self, abspath):\n         reprec = testdir.inline_run()\n         reprec.assertoutcome(passed=2)\n \n+    def test_mock_sentinel_check_against_numpy_like(self, testdir):\n+        \"\"\"Ensure our function that detects mock arguments compares against sentinels using\n+        identity to circumvent objects which can't be compared with equality against others\n+        in a truth context, like with numpy arrays (#5606).\n+        \"\"\"\n+        testdir.makepyfile(\n+            dummy=\"\"\"\n+            class NumpyLike:\n+                def __init__(self, value):\n+                    self.value = value\n+                def __eq__(self, other):\n+                    raise ValueError(\"like numpy, cannot compare against others for truth\")\n+            FOO = NumpyLike(10)\n+        \"\"\"\n+        )\n+        testdir.makepyfile(\n+            \"\"\"\n+            from unittest.mock import patch\n+            import dummy\n+            class Test(object):\n+                @patch(\"dummy.FOO\", new=dummy.NumpyLike(50))\n+                def test_hello(self):\n+                    assert dummy.FOO.value == 50\n+        \"\"\"\n+        )\n+        reprec = testdir.inline_run()\n+        reprec.assertoutcome(passed=1)\n+\n     def test_mock(self, testdir):\n         pytest.importorskip(\"mock\", \"1.0.1\")\n         testdir.makepyfile(\n",
+  "source_patch_stats": {
+    "source_files": {
+      "src/_pytest/compat.py": {
+        "add": 12,
+        "del": 7
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 12,
+    "source_deleted": 7,
+    "all_modified_files": [
+      "src/_pytest/compat.py"
+    ]
+  },
+  "f2p": [
+    "testing/python/integration.py::TestMockDecoration::test_mock_sentinel_check_against_numpy_like"
+  ],
+  "p2p": [
+    "testing/python/integration.py::test_wrapped_getfslineno",
+    "testing/python/integration.py::TestMockDecoration::test_wrapped_getfuncargnames",
+    "testing/python/integration.py::TestMockDecoration::test_getfuncargnames_patching",
+    "testing/python/integration.py::test_pytestconfig_is_session_scoped",
+    "testing/python/integration.py::TestOEJSKITSpecials::test_funcarg_non_pycollectobj",
+    "testing/python/integration.py::TestOEJSKITSpecials::test_autouse_fixture",
+    "testing/python/integration.py::TestMockDecoration::test_unittest_mock",
+    "testing/python/integration.py::TestMockDecoration::test_unittest_mock_and_fixture",
+    "testing/python/integration.py::TestReRunTests::test_rerun",
+    "testing/python/integration.py::TestNoselikeTestAttribute::test_module_with_global_test",
+    "testing/python/integration.py::TestNoselikeTestAttribute::test_class_and_method",
+    "testing/python/integration.py::TestNoselikeTestAttribute::test_unittest_class",
+    "testing/python/integration.py::TestNoselikeTestAttribute::test_class_with_nasty_getattr",
+    "testing/python/integration.py::TestParameterize::test_idfn_marker",
+    "testing/python/integration.py::TestParameterize::test_idfn_fixture"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pytest",
+      "-q",
+      "-rA",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp={tmp_dir}/pytest",
+      "--junitxml={tmp_dir}/pytest-results.xml",
+      "testing/python/integration.py"
+    ],
+    "env": {
+      "PYTHONPATH": "{verifier_dir}/src",
+      "PYTHONNOUSERSITE": "1",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "pytest_junitxml",
+      "require_returncode": 0,
+      "junit_xml": "{tmp_dir}/pytest-results.xml",
+      "f2p_test_basenames": [
+        "test_mock_sentinel_check_against_numpy_like"
+      ],
+      "note": "Run with -m pytest and PYTHONPATH pointing to verifier src so local candidate code is tested."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_pytest",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "pytest_junitxml",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

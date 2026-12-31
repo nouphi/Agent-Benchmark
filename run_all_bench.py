@@ -27,7 +27,7 @@ from bench_clients import (
     make_client,
     run_subprocess_bounded,
 )
-from bench_config import DEFAULT_CONFIG, HERE, LOCAL_CONFIG, local_path, parse_settings
+from bench_config import DEFAULT_CONFIG, HERE, LOCAL_CONFIG, load_question_bank, local_path, parse_settings
 from bench_evidence import (
     NATIVE_LOGS,
     load_json,
@@ -100,10 +100,7 @@ def copy_tree_clean(src: Path, dst: Path) -> None:
 
 
 def load_bench(path: Path) -> dict:
-    data = load_json(path)
-    if not isinstance(data.get("tasks"), list) or not data["tasks"]:
-        raise ValueError(f"no tasks found in {path}")
-    return data
+    return load_question_bank(path)
 
 
 def verify_prompt_integrity(task: dict) -> bool:
@@ -435,10 +432,12 @@ def build_plan(args, tasks, tids, runtime, clients):
 
 def private_files(args):
     settings = args.settings
-    private = [
-        DEFAULT_CONFIG,
-        LOCAL_CONFIG,
-        *settings.protected_inputs,
+    private = [DEFAULT_CONFIG, LOCAL_CONFIG]
+    for path in settings.protected_inputs:
+        private.append(path)
+        if path.is_dir():
+            private.extend(file for file in path.rglob("*") if file.is_file())
+    private.extend([
         HERE / "bench_cases/benchmark_verifier_private.json",
         HERE / "bench_cases/benchmark_tasks_public.json",
         HERE / "coding_agent_token_cost_benchmarks.md",
@@ -447,7 +446,7 @@ def private_files(args):
         HERE / "report.md",
         HERE / "reference_offline_verifier.py",
         HERE / "verify_bench.py",
-    ]
+    ])
     # Keep previous private grader diagnostics and evaluator bytecode inaccessible.
     private.extend((HERE / "__pycache__").glob("cli_check*.pyc"))
     private.extend((HERE / "__pycache__").glob("verify_bench*.pyc"))

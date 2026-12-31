@@ -1,0 +1,154 @@
+{
+  "provenance_id": "pytest-dev__pytest-8399",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/pytest-dev/pytest",
+  "base_commit": "6e7dc8bac831cd8cf7a53b08efa366bd84f0c0fe",
+  "evidence": {
+    "labels": [
+      "F2.5",
+      "F2.0"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "15 min - 1 hour",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "src/"
+    ],
+    "forbidden_dir_names": [
+      "testing",
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/testing/test_nose.py b/testing/test_nose.py\n--- a/testing/test_nose.py\n+++ b/testing/test_nose.py\n@@ -211,6 +211,50 @@ def test_world():\n     result.stdout.fnmatch_lines([\"*2 passed*\"])\n \n \n+def test_fixtures_nose_setup_issue8394(pytester: Pytester) -> None:\n+    pytester.makepyfile(\n+        \"\"\"\n+        def setup_module():\n+            pass\n+\n+        def teardown_module():\n+            pass\n+\n+        def setup_function(func):\n+            pass\n+\n+        def teardown_function(func):\n+            pass\n+\n+        def test_world():\n+            pass\n+\n+        class Test(object):\n+            def setup_class(cls):\n+                pass\n+\n+            def teardown_class(cls):\n+                pass\n+\n+            def setup_method(self, meth):\n+                pass\n+\n+            def teardown_method(self, meth):\n+                pass\n+\n+            def test_method(self): pass\n+        \"\"\"\n+    )\n+    match = \"*no docstring available*\"\n+    result = pytester.runpytest(\"--fixtures\")\n+    assert result.ret == 0\n+    result.stdout.no_fnmatch_line(match)\n+\n+    result = pytester.runpytest(\"--fixtures\", \"-v\")\n+    assert result.ret == 0\n+    result.stdout.fnmatch_lines([match, match, match, match])\n+\n+\n def test_nose_setup_ordering(pytester: Pytester) -> None:\n     pytester.makepyfile(\n         \"\"\"\ndiff --git a/testing/test_unittest.py b/testing/test_unittest.py\n--- a/testing/test_unittest.py\n+++ b/testing/test_unittest.py\n@@ -302,6 +302,30 @@ def test_teareddown():\n     reprec.assertoutcome(passed=3)\n \n \n+def test_fixtures_setup_setUpClass_issue8394(pytester: Pytester) -> None:\n+    pytester.makepyfile(\n+        \"\"\"\n+        import unittest\n+        class MyTestCase(unittest.TestCase):\n+            @classmethod\n+            def setUpClass(cls):\n+                pass\n+            def test_func1(self):\n+                pass\n+            @classmethod\n+            def tearDownClass(cls):\n+                pass\n+    \"\"\"\n+    )\n+    result = pytester.runpytest(\"--fixtures\")\n+    assert result.ret == 0\n+    result.stdout.no_fnmatch_line(\"*no docstring available*\")\n+\n+    result = pytester.runpytest(\"--fixtures\", \"-v\")\n+    assert result.ret == 0\n+    result.stdout.fnmatch_lines([\"*no docstring available*\"])\n+\n+\n def test_setup_class(pytester: Pytester) -> None:\n     testpath = pytester.makepyfile(\n         \"\"\"\n",
+  "source_patch_stats": {
+    "source_files": {
+      "src/_pytest/python.py": {
+        "add": 4,
+        "del": 4
+      },
+      "src/_pytest/unittest.py": {
+        "add": 1,
+        "del": 1
+      }
+    },
+    "source_file_count": 2,
+    "source_added": 5,
+    "source_deleted": 5,
+    "all_modified_files": [
+      "src/_pytest/python.py",
+      "src/_pytest/unittest.py"
+    ]
+  },
+  "f2p": [
+    "testing/test_unittest.py::test_fixtures_setup_setUpClass_issue8394"
+  ],
+  "p2p": [
+    "testing/test_unittest.py::test_simple_unittest",
+    "testing/test_unittest.py::test_runTest_method",
+    "testing/test_unittest.py::test_isclasscheck_issue53",
+    "testing/test_unittest.py::test_setup",
+    "testing/test_unittest.py::test_setUpModule",
+    "testing/test_unittest.py::test_setUpModule_failing_no_teardown",
+    "testing/test_unittest.py::test_new_instances",
+    "testing/test_unittest.py::test_function_item_obj_is_instance",
+    "testing/test_unittest.py::test_teardown",
+    "testing/test_unittest.py::test_teardown_issue1649",
+    "testing/test_unittest.py::test_unittest_skip_issue148",
+    "testing/test_unittest.py::test_method_and_teardown_failing_reporting",
+    "testing/test_unittest.py::test_setup_failure_is_shown",
+    "testing/test_unittest.py::test_setup_setUpClass",
+    "testing/test_unittest.py::test_setup_class",
+    "testing/test_unittest.py::test_testcase_adderrorandfailure_defers[Error]",
+    "testing/test_unittest.py::test_testcase_adderrorandfailure_defers[Failure]",
+    "testing/test_unittest.py::test_testcase_custom_exception_info[Error]",
+    "testing/test_unittest.py::test_testcase_custom_exception_info[Failure]",
+    "testing/test_unittest.py::test_testcase_totally_incompatible_exception_info",
+    "testing/test_unittest.py::test_module_level_pytestmark",
+    "testing/test_unittest.py::test_djangolike_testcase",
+    "testing/test_unittest.py::test_unittest_not_shown_in_traceback",
+    "testing/test_unittest.py::test_unorderable_types",
+    "testing/test_unittest.py::test_unittest_typerror_traceback",
+    "testing/test_unittest.py::test_unittest_expected_failure_for_failing_test_is_xfail[pytest]",
+    "testing/test_unittest.py::test_unittest_expected_failure_for_failing_test_is_xfail[unittest]",
+    "testing/test_unittest.py::test_unittest_expected_failure_for_passing_test_is_fail[pytest]",
+    "testing/test_unittest.py::test_unittest_expected_failure_for_passing_test_is_fail[unittest]",
+    "testing/test_unittest.py::test_unittest_setup_interaction[return]",
+    "testing/test_unittest.py::test_unittest_setup_interaction[yield]",
+    "testing/test_unittest.py::test_non_unittest_no_setupclass_support",
+    "testing/test_unittest.py::test_no_teardown_if_setupclass_failed",
+    "testing/test_unittest.py::test_cleanup_functions",
+    "testing/test_unittest.py::test_issue333_result_clearing",
+    "testing/test_unittest.py::test_unittest_raise_skip_issue748",
+    "testing/test_unittest.py::test_unittest_skip_issue1169",
+    "testing/test_unittest.py::test_class_method_containing_test_issue1558",
+    "testing/test_unittest.py::test_usefixtures_marker_on_unittest[builtins.object]",
+    "testing/test_unittest.py::test_usefixtures_marker_on_unittest[unittest.TestCase]",
+    "testing/test_unittest.py::test_testcase_handles_init_exceptions",
+    "testing/test_unittest.py::test_error_message_with_parametrized_fixtures",
+    "testing/test_unittest.py::test_setup_inheritance_skipping[test_setup_skip.py-1",
+    "testing/test_unittest.py::test_setup_inheritance_skipping[test_setup_skip_class.py-1",
+    "testing/test_unittest.py::test_setup_inheritance_skipping[test_setup_skip_module.py-1",
+    "testing/test_unittest.py::test_BdbQuit",
+    "testing/test_unittest.py::test_exit_outcome",
+    "testing/test_unittest.py::test_trace",
+    "testing/test_unittest.py::test_pdb_teardown_called",
+    "testing/test_unittest.py::test_pdb_teardown_skipped[@unittest.skip]",
+    "testing/test_unittest.py::test_pdb_teardown_skipped[@pytest.mark.skip]",
+    "testing/test_unittest.py::test_async_support",
+    "testing/test_unittest.py::test_do_class_cleanups_on_success",
+    "testing/test_unittest.py::test_do_class_cleanups_on_setupclass_failure",
+    "testing/test_unittest.py::test_do_class_cleanups_on_teardownclass_failure",
+    "testing/test_unittest.py::test_do_cleanups_on_success",
+    "testing/test_unittest.py::test_do_cleanups_on_setup_failure",
+    "testing/test_unittest.py::test_do_cleanups_on_teardown_failure",
+    "testing/test_unittest.py::test_plain_unittest_does_not_support_async"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pytest",
+      "-q",
+      "-rA",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp={tmp_dir}/pytest",
+      "--junitxml={tmp_dir}/pytest-results.xml",
+      "testing/test_nose.py",
+      "testing/test_unittest.py"
+    ],
+    "env": {
+      "PYTHONPATH": "{verifier_dir}/src",
+      "PYTHONNOUSERSITE": "1",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "pytest_junitxml",
+      "require_returncode": 0,
+      "junit_xml": "{tmp_dir}/pytest-results.xml",
+      "f2p_test_basenames": [
+        "test_fixtures_setup_setUpClass_issue8394"
+      ],
+      "note": "Run with -m pytest and PYTHONPATH pointing to verifier src so local candidate code is tested."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_pytest",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "pytest_junitxml",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

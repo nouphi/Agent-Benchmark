@@ -1,0 +1,178 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": [
+            [
+              0,
+              "IN",
+              "a",
+              4,
+              9
+            ],
+            [
+              1,
+              "IN",
+              "b",
+              2,
+              4
+            ],
+            [
+              2,
+              "OUT",
+              "x",
+              3,
+              0
+            ],
+            [
+              3,
+              "OUT",
+              "y",
+              8,
+              0
+            ]
+          ],
+          "answer": {
+            "picks": [
+              [
+                "x",
+                "b",
+                2
+              ],
+              [
+                "x",
+                "a",
+                1
+              ]
+            ],
+            "rejected": [
+              "y"
+            ],
+            "expired": {},
+            "remaining": {
+              "a": 3
+            }
+          }
+        },
+        {
+          "payload": [
+            [
+              1,
+              "IN",
+              "x",
+              3,
+              3
+            ],
+            [
+              3,
+              "OUT",
+              "u",
+              1,
+              0
+            ]
+          ],
+          "answer": {
+            "picks": [],
+            "rejected": [
+              "u"
+            ],
+            "expired": {
+              "x": 3
+            },
+            "remaining": {}
+          }
+        },
+        {
+          "payload": [],
+          "answer": {
+            "picks": [],
+            "rejected": [],
+            "expired": {},
+            "remaining": {}
+          }
+        },
+        {
+          "payload": [
+            [
+              0,
+              "IN",
+              "b",
+              2,
+              5
+            ],
+            [
+              1,
+              "IN",
+              "a",
+              2,
+              5
+            ],
+            [
+              1,
+              "OUT",
+              "o",
+              5,
+              0
+            ],
+            [
+              1,
+              "OUT",
+              "p",
+              3,
+              0
+            ],
+            [
+              5,
+              "IN",
+              "c",
+              3,
+              8
+            ]
+          ],
+          "answer": {
+            "picks": [
+              [
+                "p",
+                "a",
+                2
+              ],
+              [
+                "p",
+                "b",
+                1
+              ]
+            ],
+            "rejected": [
+              "o"
+            ],
+            "expired": {
+              "b": 1
+            },
+            "remaining": {
+              "c": 3
+            }
+          }
+        }
+      ]
+    }
+  }
+}

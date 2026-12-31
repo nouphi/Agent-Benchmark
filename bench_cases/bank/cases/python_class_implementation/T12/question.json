@@ -1,0 +1,92 @@
+{
+  "id": "T12",
+  "title": "EightPuzzle class (ClassEval_35)",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_class_implementation",
+  "track": "B_classeval_class",
+  "task_category": null,
+  "difficulty_hint": "class implementation: 4 methods, ~58 reference LOC, 21 hidden unit tests",
+  "evidence_label": "CE-REF",
+  "evidence_labels_all": [
+    "CE-REF"
+  ],
+  "prompt": "Implement the Python class `EightPuzzle` in the file `solution.py` in your workspace. `solution.py` already contains the required imports, class skeleton, method signatures, and docstrings. Complete the method bodies so the class satisfies the full specification below.\n\n### Class specification and skeleton\n\n```python\nclass EightPuzzle:\n    \"\"\"\n    This class is an implementation of the classic 8-puzzle game, including methods for finding the blank tile, making moves, getting possible moves, and solving the puzzle using a breadth-first search algorithm.\n    \"\"\"\n\n    def __init__(self, initial_state):\n        \"\"\"\n        Initializing the initial state of Eight Puzzle Game, stores in attribute self.initial_state.\n        And set the goal state of this game, stores in self.goal_state. In this case, set the size as 3*3\n        :param initial_state: a 3*3 size list of Integer, stores the initial state\n        \"\"\"\n        self.initial_state = initial_state\n        self.goal_state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]\n\n    def find_blank(self, state):\n        \"\"\"\n        Find the blank position of current state, which is the 0 element.\n        :param state: a 3*3 size list of Integer, stores the current state.\n        :return i, j: two Integers, represent the coordinate of the blank block.\n        >>> eightPuzzle = EightPuzzle([[2, 3, 4], [5, 8, 1], [6, 0, 7]])\n        >>> eightPuzzle.find_blank([[2, 3, 4], [5, 8, 1], [6, 0, 7]])\n        (2, 1)\n        \"\"\"\n\n    def move(self, state, direction):\n        \"\"\"\n        Find the blank block, then makes the board moves forward the given direction.\n        :param state: a 3*3 size list of Integer, stores the state before moving.\n        :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n        :return new_state: a 3*3 size list of Integer, stores the state after moving.\n        >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n        [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n        \"\"\"\n\n    def get_possible_moves(self, state):\n        \"\"\"\n        According the current state, find all the possible moving directions. Only has 4 direction 'up', 'down', 'left', 'right'.\n        :param state: a 3*3 size list of Integer, stores the current state.\n        :return moves: a list of str, store all the possible moving directions according to the current state.\n        >>> eightPuzzle.get_possible_moves([[2, 3, 4], [5, 8, 1], [6, 0, 7]])\n        ['up', 'left', 'right']\n        \"\"\"\n\n    def solve(self):\n        \"\"\"\n        Use BFS algorithm to find the path solution which makes the initial state to the goal method.\n        Maintain a list as a queue, named as open_list, append the initial state.\n        Always visit and pop the 0 index element, invoke get_possible_moves method find all the possible directions.\n        Traversal the possible_moves list and invoke move method to get several new states.Then append them.\n        redo the above steps until the open_list is empty or the state has changed to the goal state.\n        :return path: list of str, the solution to the goal state.\n        >>> eightPuzzle = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\n        >>> eightPuzzle.solve()\n        ['right']\n        \"\"\"\n```\n\nAdditional explicit contract rules (these clarify or override terse docstrings):\n- `__init__(initial_state)` stores `initial_state` on `self.initial_state` and sets `self.goal_state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]`.\n- `find_blank(state)` returns the `(row, col)` 0-indexed coordinate tuple of the first `0` in `state`, or `None` if there is no `0` anywhere in `state`.\n- `move(state, direction)` moves the blank (`0`) by one position in the named direction (`'up'` swaps with tile above, `'down'` below, `'left'` left, `'right'` right) and returns a new 3x3 list-of-lists without mutating the input `state`. If `direction` is not one of those four strings (e.g. `'???'`), return an unchanged copy of `state` (`move(s, '???') == s`).\n- `get_possible_moves(state)` returns the subset of directions valid within the 3x3 bounds in the exact fixed order `'up'`, `'down'`, `'left'`, `'right'`. For example: blank at `(1, 1)` -> `['up', 'down', 'left', 'right']`; blank at `(2, 1)` -> `['up', 'left', 'right']`; blank at `(1, 0)` -> `['up', 'down', 'right']`.\n- `solve()` performs breadth-first search (FIFO queue, pop from the front) from `self.initial_state` to `self.goal_state`. When expanding a state, iterate directions in the order returned by `get_possible_moves` (i.e. `up`, then `down`, then `left`, then `right`), append unseen neighbor states to the back of the queue (a standard visited set added on enqueue gives the canonical shortest paths below), and return the list of direction strings. It returns `[]` if `initial_state` already equals `goal_state`, and returns `None` if no path to `goal_state` exists (for example for the degenerate all-zeros board `[[0,0,0],[0,0,0],[0,0,0]]`). Exact expected paths: from `[[1,2,3],[4,5,6],[7,0,8]]` -> `['right']`; from `[[1,2,3],[4,0,6],[7,5,8]]` -> `['down', 'right']`; from `[[1,2,3],[4,5,6],[0,7,8]]` -> `['right', 'right']`. The exact path for `[[1,2,3],[0,4,5],[6,7,8]]` under this BFS order is `['right', 'right', 'down', 'left', 'left', 'up', 'right', 'down', 'right', 'up', 'left', 'left', 'down', 'right', 'right']`.\n\nA public smoke test script `smoke_check.py` is provided in the workspace. Run it with `python smoke_check.py` (it must exit with code 0 and print nothing on success). Grading runs a separate, larger private `unittest` suite against `solution.py` only.\n\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "65bbd239eefa9372910716705a43401ef0086cdadbdc9e202a466ee61b96c1a1",
+  "prompt_utf8_bytes": 6420,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": true,
+  "self_contained_note": "All initial workspace files are inline in setup.files; only a Python interpreter is needed.",
+  "setup": {
+    "type": "inline_files",
+    "files": {
+      "solution.py": "class EightPuzzle:\n    \"\"\"\n    This class is an implementation of the classic 8-puzzle game, including methods for finding the blank tile, making moves, getting possible moves, and solving the puzzle using a breadth-first search algorithm.\n    \"\"\"\n\n    def __init__(self, initial_state):\n        \"\"\"\n        Initializing the initial state of Eight Puzzle Game, stores in attribute self.initial_state.\n        And set the goal state of this game, stores in self.goal_state. In this case, set the size as 3*3\n        :param initial_state: a 3*3 size list of Integer, stores the initial state\n        \"\"\"\n        self.initial_state = initial_state\n        self.goal_state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]\n\n    def find_blank(self, state):\n        \"\"\"\n        Find the blank position of current state, which is the 0 element.\n        :param state: a 3*3 size list of Integer, stores the current state.\n        :return i, j: two Integers, represent the coordinate of the blank block.\n        >>> eightPuzzle = EightPuzzle([[2, 3, 4], [5, 8, 1], [6, 0, 7]])\n        >>> eightPuzzle.find_blank([[2, 3, 4], [5, 8, 1], [6, 0, 7]])\n        (2, 1)\n        \"\"\"\n\n    def move(self, state, direction):\n        \"\"\"\n        Find the blank block, then makes the board moves forward the given direction.\n        :param state: a 3*3 size list of Integer, stores the state before moving.\n        :param direction: str, only has 4 direction 'up', 'down', 'left', 'right'\n        :return new_state: a 3*3 size list of Integer, stores the state after moving.\n        >>> eightPuzzle.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left')\n        [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\n        \"\"\"\n\n    def get_possible_moves(self, state):\n        \"\"\"\n        According the current state, find all the possible moving directions. Only has 4 direction 'up', 'down', 'left', 'right'.\n        :param state: a 3*3 size list of Integer, stores the current state.\n        :return moves: a list of str, store all the possible moving directions according to the current state.\n        >>> eightPuzzle.get_possible_moves([[2, 3, 4], [5, 8, 1], [6, 0, 7]])\n        ['up', 'left', 'right']\n        \"\"\"\n\n    def solve(self):\n        \"\"\"\n        Use BFS algorithm to find the path solution which makes the initial state to the goal method.\n        Maintain a list as a queue, named as open_list, append the initial state.\n        Always visit and pop the 0 index element, invoke get_possible_moves method find all the possible directions.\n        Traversal the possible_moves list and invoke move method to get several new states.Then append them.\n        redo the above steps until the open_list is empty or the state has changed to the goal state.\n        :return path: list of str, the solution to the goal state.\n        >>> eightPuzzle = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\n        >>> eightPuzzle.solve()\n        ['right']\n        \"\"\"\n\n",
+      "smoke_check.py": "from solution import *\ns = EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]])\nassert s.find_blank([[2, 3, 4], [5, 8, 1], [6, 0, 7]]) == (2, 1)\nassert s.find_blank([[2, 3, 4], [5, 8, 1], [6, 8, 7]]) is None\nassert s.move([[2, 3, 4], [5, 8, 1], [6, 0, 7]], 'left') == [[2, 3, 4], [5, 8, 1], [0, 6, 7]]\nassert s.move([[2, 3, 4], [5, 0, 1], [6, 8, 7]], '???') == [[2, 3, 4], [5, 0, 1], [6, 8, 7]]\nassert s.get_possible_moves([[2, 3, 4], [5, 8, 1], [6, 0, 7]]) == ['up', 'left', 'right']\nassert EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 0, 8]]).solve() == ['right']\nassert EightPuzzle([[1, 2, 3], [4, 0, 6], [7, 5, 8]]).solve() == ['down', 'right']\nassert EightPuzzle([[1, 2, 3], [4, 5, 6], [7, 8, 0]]).solve() == []\nassert EightPuzzle([[0, 0, 0], [0, 0, 0], [0, 0, 0]]).solve() is None\n"
+    },
+    "file_sha256": {
+      "solution.py": "521b4be86e61241e6f2448debd57381c129a660a647ed566d8ac1f1cb884c252",
+      "smoke_check.py": "72815a20b4839bdeeda67e987facd890c0a3c687cccfbe62ee94dca74a1a3094"
+    },
+    "template": {
+      "kind": "class_skeleton_only",
+      "repo_url": "https://github.com/ClassEval-100/ClassEval",
+      "class_eval_task_index": 35
+    },
+    "repo_url": "https://github.com/ClassEval-100/ClassEval",
+    "base_commit": null,
+    "requires_external_repo_download_at_build_time": false,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": false,
+    "notes": [
+      "Workspace is fully specified by setup.files (solution.py public skeleton and smoke_check.py); write these files verbatim into a fresh workspace directory.",
+      "template.repo_url for ClassEval is provenance metadata only; downloading ClassEval is NOT required.",
+      "Allowed grading collection is verification.allowed_source (only solution.py); agent edits to smoke_check.py or extra files are ignored by the verifier."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.12_classeval",
+    "python_version": "3.12",
+    "preinstalled_packages": [],
+    "notes": "Standard library only. Verified on CPython 3.12.12. Runs on CPython 3.9+ as well after preflight.",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.12 stdlib (python3.12_classeval)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "smoke_check.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONNOUSERSITE": "1"
+    },
+    "expected_returncode": 0
+  },
+  "provenance": {
+    "provenance_id": "ClassEval_35",
+    "provenance_dataset": "ClassEval",
+    "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+    "public_manifest_mapping_id": "ClassEval_35",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": null,
+    "reference_metrics": {
+      "methods": 4,
+      "reference_loc": 58,
+      "official_test_count": 21
+    }
+  }
+}

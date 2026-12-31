@@ -1,0 +1,188 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": [
+            [
+              "a",
+              2,
+              [
+                "X "
+              ],
+              {
+                "city": "A"
+              }
+            ],
+            [
+              "b",
+              3,
+              [
+                "x",
+                "y"
+              ],
+              {
+                "city": null
+              }
+            ],
+            [
+              "c",
+              1,
+              [
+                "Y"
+              ],
+              {
+                "city": "B"
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "ids": [
+                "a",
+                "b",
+                "c"
+              ],
+              "emails": [
+                "x",
+                "y"
+              ],
+              "fields": {
+                "city": "A"
+              },
+              "conflicts": [
+                "city"
+              ]
+            }
+          ]
+        },
+        {
+          "payload": [
+            [
+              "d",
+              3,
+              [
+                " "
+              ],
+              {}
+            ],
+            [
+              "e",
+              1,
+              [],
+              {
+                "n": null
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "ids": [
+                "d"
+              ],
+              "emails": [],
+              "fields": {},
+              "conflicts": []
+            },
+            {
+              "ids": [
+                "e"
+              ],
+              "emails": [],
+              "fields": {},
+              "conflicts": []
+            }
+          ]
+        },
+        {
+          "payload": [],
+          "answer": []
+        },
+        {
+          "payload": [
+            [
+              "b",
+              5,
+              [
+                "Straße"
+              ],
+              {
+                "k": "B"
+              }
+            ],
+            [
+              "a",
+              5,
+              [
+                "STRASSE"
+              ],
+              {
+                "k": "A",
+                "x": ""
+              }
+            ],
+            [
+              "g",
+              2,
+              [
+                "t",
+                "T"
+              ],
+              {
+                "m": "M"
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "ids": [
+                "a",
+                "b"
+              ],
+              "emails": [
+                "strasse"
+              ],
+              "fields": {
+                "k": "A",
+                "x": ""
+              },
+              "conflicts": [
+                "k"
+              ]
+            },
+            {
+              "ids": [
+                "g"
+              ],
+              "emails": [
+                "t"
+              ],
+              "fields": {
+                "m": "M"
+              },
+              "conflicts": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

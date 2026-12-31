@@ -1,0 +1,87 @@
+{
+  "provenance_id": "sympy__sympy-11618",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/sympy/sympy",
+  "base_commit": "360290c4c401e386db60723ddb0109ed499c9f6e",
+  "evidence": {
+    "labels": [
+      "F2.5"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "15 min - 1 hour",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "sympy/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/sympy/geometry/tests/test_point.py b/sympy/geometry/tests/test_point.py\n--- a/sympy/geometry/tests/test_point.py\n+++ b/sympy/geometry/tests/test_point.py\n@@ -243,6 +243,11 @@ def test_issue_9214():\n \n     assert Point3D.are_collinear(p1, p2, p3) is False\n \n+def test_issue_11617():\n+    p1 = Point3D(1,0,2)\n+    p2 = Point2D(2,0)\n+\n+    assert p1.distance(p2) == sqrt(5)\n \n def test_transform():\n     p = Point(1, 1)\n",
+  "source_patch_stats": {
+    "source_files": {
+      "sympy/geometry/point.py": {
+        "add": 14,
+        "del": 0
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 14,
+    "source_deleted": 0,
+    "all_modified_files": [
+      "sympy/geometry/point.py"
+    ]
+  },
+  "f2p": [
+    "test_issue_11617"
+  ],
+  "p2p": [
+    "test_point3D",
+    "test_Point2D",
+    "test_issue_9214",
+    "test_transform"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "bin/test",
+      "-C",
+      "--verbose",
+      "sympy/geometry/tests/test_point.py"
+    ],
+    "env": {
+      "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "{verifier_dir}",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "sympy_bin_test",
+      "require_returncode": 0,
+      "f2p_names": [
+        "test_issue_11617"
+      ],
+      "note": "F2P bare function names must appear in verbose stdout/stderr; whole target test file must pass (exit 0)."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_sympy",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "sympy_bin_test",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

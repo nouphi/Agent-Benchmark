@@ -1,0 +1,138 @@
+{
+  "provenance_id": "google__gson-2134",
+  "provenance_dataset": "SWE-PolyBench_Verified",
+  "provenance_url": "https://huggingface.co/datasets/AmazonScience/SWE-PolyBench_Verified",
+  "repo_url": "https://github.com/google/gson",
+  "base_commit": "96ab171eb48dcea94fd9b8f425f65c531e6c3aad",
+  "evidence": {
+    "labels": [
+      "F3"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "PBv human-verified Bug Fix task; small single/two-file fix; spec augmented with exact acceptance examples."
+  },
+  "task_category": "Bug Fix",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "gson/src/main/"
+    ],
+    "forbidden_dir_names": [
+      "test",
+      "target"
+    ]
+  },
+  "test_patch": "diff --git a/gson/src/test/java/com/google/gson/internal/bind/util/ISO8601UtilsTest.java b/gson/src/test/java/com/google/gson/internal/bind/util/ISO8601UtilsTest.java\n--- a/gson/src/test/java/com/google/gson/internal/bind/util/ISO8601UtilsTest.java\n+++ b/gson/src/test/java/com/google/gson/internal/bind/util/ISO8601UtilsTest.java\n@@ -1,13 +1,18 @@\n package com.google.gson.internal.bind.util;\n \n-import org.junit.Test;\n-import org.junit.function.ThrowingRunnable;\n-import java.text.ParseException;\n-import java.text.ParsePosition;\n-import java.util.*;\n-\n import static org.junit.Assert.assertEquals;\n import static org.junit.Assert.assertThrows;\n+import static org.junit.Assert.fail;\n+\n+import java.text.ParseException;\n+import java.text.ParsePosition;\n+import java.util.Calendar;\n+import java.util.Date;\n+import java.util.GregorianCalendar;\n+import java.util.Locale;\n+import java.util.TimeZone;\n+import org.junit.Test;\n+import org.junit.function.ThrowingRunnable;\n \n public class ISO8601UtilsTest {\n \n@@ -61,6 +66,26 @@ public void testDateParseWithDefaultTimezone() throws ParseException {\n         assertEquals(expectedDate, date);\n     }\n \n+    @Test\n+    public void testDateParseInvalidDay() {\n+      String dateStr = \"2022-12-33\";\n+      try {\n+        ISO8601Utils.parse(dateStr, new ParsePosition(0));\n+        fail(\"Expected parsing to fail\");\n+      } catch (ParseException expected) {\n+      }\n+    }\n+\n+    @Test\n+    public void testDateParseInvalidMonth() {\n+      String dateStr = \"2022-14-30\";\n+      try {\n+        ISO8601Utils.parse(dateStr, new ParsePosition(0));\n+        fail(\"Expected parsing to fail\");\n+      } catch (ParseException expected) {\n+      }\n+    }\n+\n     @Test\n     public void testDateParseWithTimezone() throws ParseException {\n         String dateStr = \"2018-06-25T00:00:00-03:00\";\n",
+  "source_patch_stats": {
+    "source_files": {
+      "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java": {
+        "add": 7,
+        "del": 2
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 7,
+    "source_deleted": 2,
+    "all_modified_files": [
+      "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java"
+    ]
+  },
+  "f2p": [
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateParseInvalidMonth",
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateParseInvalidDay"
+  ],
+  "p2p": [
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateParseInvalidTime",
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateFormatWithTimezone",
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateFormatString",
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateFormatWithMilliseconds",
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateParseWithDefaultTimezone",
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateParseWithTimezone",
+    "com.google.gson.internal.bind.util.ISO8601UtilsTest.testDateParseSpecialTimezone"
+  ],
+  "verifier": {
+    "executable_kind": "maven",
+    "args": [
+      "-o",
+      "-B",
+      "clean",
+      "test",
+      "-pl",
+      "gson",
+      "-s",
+      "{maven_settings_xml}",
+      "-Dmaven.repo.local={m2_repo}",
+      "-DfailIfNoTests=false",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=ISO8601UtilsTest"
+    ],
+    "env": {
+      "TZ": "UTC",
+      "JAVA_TOOL_OPTIONS": ""
+    },
+    "timeout_sec": 600,
+    "checks": {
+      "type": "maven_surefire_xml",
+      "report_glob": "gson/target/surefire-reports/TEST-*.xml",
+      "require_returncode": 0,
+      "required_testcases": [
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateParseInvalidMonth",
+          "role": "f2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateParseInvalidDay",
+          "role": "f2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateParseInvalidTime",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateFormatWithTimezone",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateFormatString",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateFormatWithMilliseconds",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateParseWithDefaultTimezone",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateParseWithTimezone",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.internal.bind.util.ISO8601UtilsTest",
+          "name": "testDateParseSpecialTimezone",
+          "role": "p2p"
+        }
+      ]
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "jdk11_maven",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "maven_surefire_xml",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

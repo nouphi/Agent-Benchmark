@@ -1,0 +1,99 @@
+{
+  "provenance_id": "prettier__prettier-11637",
+  "provenance_dataset": "SWE-PolyBench_Verified",
+  "provenance_url": "https://huggingface.co/datasets/AmazonScience/SWE-PolyBench_Verified",
+  "repo_url": "https://github.com/prettier/prettier",
+  "base_commit": "5909f5b3f191a0a32f759e1f4378477d3b90e28e",
+  "evidence": {
+    "labels": [
+      "HV-S"
+    ],
+    "kind": "human_verified_small_spec_augmented",
+    "detail": "PBv human-verified Bug Fix task; small single/two-file fix; spec augmented with exact acceptance examples."
+  },
+  "task_category": "Bug Fix",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "src/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__tests__",
+      "__snapshots__",
+      "node_modules"
+    ]
+  },
+  "test_patch": "diff --git a/tests/format/scss/configuration/__snapshots__/jsfmt.spec.js.snap b/tests/format/scss/configuration/__snapshots__/jsfmt.spec.js.snap\nnew file mode 100644\nindex 000000000000..2acdbfd02d9d\n--- /dev/null\n+++ b/tests/format/scss/configuration/__snapshots__/jsfmt.spec.js.snap\n@@ -0,0 +1,94 @@\n+// Jest Snapshot v1, https://goo.gl/fbAQLP\n+\n+exports[`use.scss - {\"trailingComma\":\"none\"} format 1`] = `\n+====================================options=====================================\n+parsers: [\"scss\"]\n+printWidth: 80\n+trailingComma: \"none\"\n+                                                                                | printWidth\n+=====================================input======================================\n+@use \"@fylgja/base\" with (\n+  $family-main: (\n+  Rubik,\n+    Roboto,\n+    system-ui,\n+    sans-serif,\n+  ),\n+  $font-weight: 350,\n+  $h1-font-weight: 500,\n+  $h2-font-weight: 500,\n+  $h3-font-weight: 500\n+);\n+\n+@use 'library' with (\n+  $black: #222,\n+  $border-radius: 0.1rem\n+);\n+\n+=====================================output=====================================\n+@use \"@fylgja/base\" with (\n+  $family-main: (\n+    Rubik,\n+    Roboto,\n+    system-ui,\n+    sans-serif\n+  ),\n+  $font-weight: 350,\n+  $h1-font-weight: 500,\n+  $h2-font-weight: 500,\n+  $h3-font-weight: 500\n+);\n+\n+@use \"library\" with (\n+  $black: #222,\n+  $border-radius: 0.1rem\n+);\n+\n+================================================================================\n+`;\n+\n+exports[`use.scss format 1`] = `\n+====================================options=====================================\n+parsers: [\"scss\"]\n+printWidth: 80\n+                                                                                | printWidth\n+=====================================input======================================\n+@use \"@fylgja/base\" with (\n+  $family-main: (\n+  Rubik,\n+    Roboto,\n+    system-ui,\n+    sans-serif,\n+  ),\n+  $font-weight: 350,\n+  $h1-font-weight: 500,\n+  $h2-font-weight: 500,\n+  $h3-font-weight: 500\n+);\n+\n+@use 'library' with (\n+  $black: #222,\n+  $border-radius: 0.1rem\n+);\n+\n+=====================================output=====================================\n+@use \"@fylgja/base\" with (\n+  $family-main: (\n+    Rubik,\n+    Roboto,\n+    system-ui,\n+    sans-serif,\n+  ),\n+  $font-weight: 350,\n+  $h1-font-weight: 500,\n+  $h2-font-weight: 500,\n+  $h3-font-weight: 500\n+);\n+\n+@use \"library\" with (\n+  $black: #222,\n+  $border-radius: 0.1rem\n+);\n+\n+================================================================================\n+`;\ndiff --git a/tests/format/scss/configuration/jsfmt.spec.js b/tests/format/scss/configuration/jsfmt.spec.js\nnew file mode 100644\nindex 000000000000..f2558a4a9996\n--- /dev/null\n+++ b/tests/format/scss/configuration/jsfmt.spec.js\n@@ -0,0 +1,2 @@\n+run_spec(__dirname, [\"scss\"], { trailingComma: \"none\" });\n+run_spec(__dirname, [\"scss\"]);\ndiff --git a/tests/format/scss/configuration/use.scss b/tests/format/scss/configuration/use.scss\nnew file mode 100644\nindex 000000000000..eb2f20905577\n--- /dev/null\n+++ b/tests/format/scss/configuration/use.scss\n@@ -0,0 +1,17 @@\n+@use \"@fylgja/base\" with (\n+  $family-main: (\n+  Rubik,\n+    Roboto,\n+    system-ui,\n+    sans-serif,\n+  ),\n+  $font-weight: 350,\n+  $h1-font-weight: 500,\n+  $h2-font-weight: 500,\n+  $h3-font-weight: 500\n+);\n+\n+@use 'library' with (\n+  $black: #222,\n+  $border-radius: 0.1rem\n+);\ndiff --git a/tests/format/scss/quotes/__snapshots__/jsfmt.spec.js.snap b/tests/format/scss/quotes/__snapshots__/jsfmt.spec.js.snap\nindex 06419858dada..c0c60483be4f 100644\n--- a/tests/format/scss/quotes/__snapshots__/jsfmt.spec.js.snap\n+++ b/tests/format/scss/quotes/__snapshots__/jsfmt.spec.js.snap\n@@ -34,8 +34,10 @@ singleQuote: true\n =====================================output=====================================\n @use 'library';\n \n-@use 'library' with\n-  ($black: #222, $border-radius: 0.1rem $font-family: 'Helvetica, sans-serif');\n+@use 'library' with (\n+  $black: #222,\n+  $border-radius: 0.1rem $font-family: 'Helvetica, sans-serif'\n+);\n \n @use 'library' as *;\n \n@@ -89,8 +91,10 @@ printWidth: 80\n =====================================output=====================================\n @use \"library\";\n \n-@use \"library\" with\n-  ($black: #222, $border-radius: 0.1rem $font-family: \"Helvetica, sans-serif\");\n+@use \"library\" with (\n+  $black: #222,\n+  $border-radius: 0.1rem $font-family: \"Helvetica, sans-serif\"\n+);\n \n @use \"library\" as *;\n \n",
+  "source_patch_stats": {
+    "source_files": {
+      "src/language-css/printer-postcss.js": {
+        "add": 20,
+        "del": 2
+      },
+      "src/language-css/utils.js": {
+        "add": 25,
+        "del": 0
+      }
+    },
+    "source_file_count": 2,
+    "source_added": 45,
+    "source_deleted": 2,
+    "all_modified_files": [
+      "changelog_unreleased/scss/11637.md",
+      "src/language-css/printer-postcss.js",
+      "src/language-css/utils.js"
+    ]
+  },
+  "f2p": [
+    "/testbed/tests/format/scss/configuration/jsfmt.spec.js->use.scss - {\"trailingComma\":\"none\"} format",
+    "/testbed/tests/format/scss/configuration/jsfmt.spec.js->use.scss format"
+  ],
+  "p2p": [],
+  "verifier": {
+    "executable_kind": "node",
+    "args": [
+      "node_modules/jest/bin/jest.js",
+      "--ci",
+      "--runInBand",
+      "--coverage=false",
+      "--cacheDirectory={tmp_dir}/jest-cache",
+      "--json",
+      "--outputFile={tmp_dir}/jest-results.json",
+      "tests/format/scss/configuration/jsfmt.spec.js",
+      "tests/format/scss/quotes/jsfmt.spec.js"
+    ],
+    "env": {
+      "CI": "",
+      "TZ": "UTC"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "jest_json",
+      "json_report": "{tmp_dir}/jest-results.json",
+      "require_returncode": 0,
+      "require_num_failed_tests": 0,
+      "expected_passed_assertions": [
+        {
+          "file_suffix": "tests/format/scss/configuration/jsfmt.spec.js",
+          "full_name": "use.scss - {\"trailingComma\":\"none\"} format"
+        },
+        {
+          "file_suffix": "tests/format/scss/configuration/jsfmt.spec.js",
+          "full_name": "use.scss format"
+        }
+      ]
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "node20_jest",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "jest_json",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

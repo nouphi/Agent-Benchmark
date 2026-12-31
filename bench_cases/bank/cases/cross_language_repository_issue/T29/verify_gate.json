@@ -1,0 +1,98 @@
+{
+  "provenance_id": "prettier__prettier-12930",
+  "provenance_dataset": "SWE-PolyBench_Verified",
+  "provenance_url": "https://huggingface.co/datasets/AmazonScience/SWE-PolyBench_Verified",
+  "repo_url": "https://github.com/prettier/prettier",
+  "base_commit": "3147244f55e6e0aafd2cc6fa5875f7c8cfa8e4e3",
+  "evidence": {
+    "labels": [
+      "HV-S"
+    ],
+    "kind": "human_verified_small_spec_augmented",
+    "detail": "PBv human-verified Bug Fix task; small single/two-file fix; spec augmented with exact acceptance examples."
+  },
+  "task_category": "Bug Fix",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "src/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__tests__",
+      "__snapshots__",
+      "node_modules"
+    ]
+  },
+  "test_patch": "diff --git a/tests/format/typescript/enum/__snapshots__/jsfmt.spec.js.snap b/tests/format/typescript/enum/__snapshots__/jsfmt.spec.js.snap\nindex 82de64f80d39..0a37faedb892 100644\n--- a/tests/format/typescript/enum/__snapshots__/jsfmt.spec.js.snap\n+++ b/tests/format/typescript/enum/__snapshots__/jsfmt.spec.js.snap\n@@ -1,5 +1,53 @@\n // Jest Snapshot v1, https://goo.gl/fbAQLP\n \n+exports[`computed-members.ts [babel-ts] format 1`] = `\n+\"Unexpected token (2:3)\n+  1 | enum A {\n+> 2 |   [i++],\n+    |   ^\n+  3 | }\n+  4 |\n+  5 | const bar = \"bar\"\"\n+`;\n+\n+exports[`computed-members.ts format 1`] = `\n+====================================options=====================================\n+parsers: [\"typescript\"]\n+printWidth: 80\n+                                                                                | printWidth\n+=====================================input======================================\n+enum A {\n+  [i++],\n+}\n+\n+const bar = \"bar\"\n+enum B {\n+  [bar] = 2,\n+}\n+\n+const foo = () => \"foo\";\n+enum C {\n+  [foo()] = 2,\n+}\n+\n+=====================================output=====================================\n+enum A {\n+  [i++],\n+}\n+\n+const bar = \"bar\";\n+enum B {\n+  [bar] = 2,\n+}\n+\n+const foo = () => \"foo\";\n+enum C {\n+  [foo()] = 2,\n+}\n+\n+================================================================================\n+`;\n+\n exports[`enum.ts format 1`] = `\n ====================================options=====================================\n parsers: [\"typescript\"]\ndiff --git a/tests/format/typescript/enum/computed-members.ts b/tests/format/typescript/enum/computed-members.ts\nnew file mode 100644\nindex 000000000000..9f1fed42d5d4\n--- /dev/null\n+++ b/tests/format/typescript/enum/computed-members.ts\n@@ -0,0 +1,13 @@\n+enum A {\n+  [i++],\n+}\n+\n+const bar = \"bar\"\n+enum B {\n+  [bar] = 2,\n+}\n+\n+const foo = () => \"foo\";\n+enum C {\n+  [foo()] = 2,\n+}\ndiff --git a/tests/format/typescript/enum/jsfmt.spec.js b/tests/format/typescript/enum/jsfmt.spec.js\nindex 2ea3bb6eb2e4..808fc6828fe8 100644\n--- a/tests/format/typescript/enum/jsfmt.spec.js\n+++ b/tests/format/typescript/enum/jsfmt.spec.js\n@@ -1,1 +1,5 @@\n-run_spec(__dirname, [\"typescript\"]);\n+run_spec(__dirname, [\"typescript\"], {\n+  errors: {\n+    \"babel-ts\": [\"computed-members.ts\"],\n+  },\n+});\n",
+  "source_patch_stats": {
+    "source_files": {
+      "src/language-js/print/typescript.js": {
+        "add": 6,
+        "del": 1
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 6,
+    "source_deleted": 1,
+    "all_modified_files": [
+      "changelog_unreleased/typescript/12930.md",
+      "src/language-js/print/typescript.js"
+    ]
+  },
+  "f2p": [
+    "/testbed/tests/format/typescript/enum/jsfmt.spec.js->computed-members.ts format"
+  ],
+  "p2p": [
+    "/testbed/tests/format/typescript/enum/jsfmt.spec.js->multiline.ts format",
+    "/testbed/tests/format/typescript/enum/jsfmt.spec.js->enum.ts [babel-ts] format",
+    "/testbed/tests/format/typescript/enum/jsfmt.spec.js->enum.ts format",
+    "/testbed/tests/format/typescript/enum/jsfmt.spec.js->computed-members.ts [babel-ts] format",
+    "/testbed/tests/format/typescript/enum/jsfmt.spec.js->multiline.ts [babel-ts] format"
+  ],
+  "verifier": {
+    "executable_kind": "node",
+    "args": [
+      "node_modules/jest/bin/jest.js",
+      "--ci",
+      "--runInBand",
+      "--coverage=false",
+      "--cacheDirectory={tmp_dir}/jest-cache",
+      "--json",
+      "--outputFile={tmp_dir}/jest-results.json",
+      "tests/format/typescript/enum/jsfmt.spec.js"
+    ],
+    "env": {
+      "CI": "",
+      "TZ": "UTC"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "jest_json",
+      "json_report": "{tmp_dir}/jest-results.json",
+      "require_returncode": 0,
+      "require_num_failed_tests": 0,
+      "expected_passed_assertions": [
+        {
+          "file_suffix": "tests/format/typescript/enum/jsfmt.spec.js",
+          "full_name": "computed-members.ts format"
+        },
+        {
+          "file_suffix": "tests/format/typescript/enum/jsfmt.spec.js",
+          "full_name": "computed-members.ts [babel-ts] format"
+        }
+      ]
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "node20_jest",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "jest_json",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

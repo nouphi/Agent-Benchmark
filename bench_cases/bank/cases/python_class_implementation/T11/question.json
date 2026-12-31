@@ -1,0 +1,92 @@
+{
+  "id": "T11",
+  "title": "ExpressionCalculator class (ClassEval_39)",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_class_implementation",
+  "track": "B_classeval_class",
+  "task_category": null,
+  "difficulty_hint": "class implementation: 6 methods, ~111 reference LOC, 37 hidden unit tests",
+  "evidence_label": "CE-REF",
+  "evidence_labels_all": [
+    "CE-REF"
+  ],
+  "prompt": "Implement the Python class `ExpressionCalculator` in the file `solution.py` in your workspace. `solution.py` already contains the required imports, class skeleton, method signatures, and docstrings. Complete the method bodies so the class satisfies the full specification below.\n\n### Class specification and skeleton\n\n```python\nimport re\nfrom collections import deque\nfrom decimal import Decimal\n\n\nclass ExpressionCalculator:\n    \"\"\"\n    This is a class in Python that can perform calculations with basic arithmetic operations, including addition, subtraction, multiplication, division, and modulo.\n    \"\"\"\n\n    def __init__(self):\n        \"\"\"\n        Initialize the expression calculator\n        \"\"\"\n        self.postfix_stack = deque()\n        self.operat_priority = [0, 3, 2, 1, -1, 1, 0, 2]\n\n    def calculate(self, expression):\n        \"\"\"\n        Calculate the result of the given postfix expression\n        :param expression: string, the postfix expression to be calculated\n        :return: float, the calculated result\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.calculate(\"2 + 3 * 4\")\n        14.0\n\n        \"\"\"\n\n\n    def prepare(self, expression):\n        \"\"\"\n        Prepare the infix expression for conversion to postfix notation\n        :param expression: string, the infix expression to be prepared\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.prepare(\"2+3*4\")\n\n        expression_calculator.postfix_stack = ['2', '3', '4', '*', '+']\n        \"\"\"\n\n\n    @staticmethod\n    def is_operator(c):\n        \"\"\"\n        Check if a character is an operator in {'+', '-', '*', '/', '(', ')', '%'}\n        :param c: string, the character to be checked\n        :return: bool, True if the character is an operator, False otherwise\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.is_operator(\"+\")\n        True\n\n        \"\"\"\n\n\n    def compare(self, cur, peek):\n        \"\"\"\n        Compare the precedence of two operators\n        :param cur: string, the current operator\n        :param peek: string, the operator at the top of the operator stack\n        :return: bool, True if the current operator has higher or equal precedence, False otherwise\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.compare(\"+\", \"-\")\n        True\n\n        \"\"\"\n\n\n    @staticmethod\n    def _calculate(first_value, second_value, current_op):\n        \"\"\"\n        Perform the mathematical calculation based on the given operands and operator\n        :param first_value: string, the first operand\n        :param second_value: string, the second operand\n        :param current_op: string, the operator\n        :return: decimal.Decimal, the calculated result\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator._calculate(\"2\", \"3\", \"+\")\n        5.0\n\n        \"\"\"\n\n\n    @staticmethod\n    def transform(expression):\n        \"\"\"\n        Transform the infix expression to a format suitable for conversion\n        :param expression: string, the infix expression to be transformed\n        :return: string, the transformed expression\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.transform(\"2 + 3 * 4\")\n        \"2+3*4\"\n\n        \"\"\"\n```\n\nAdditional explicit contract rules (these clarify or override any terse wording in the skeleton docstrings):\n- `calculate(expression)` takes an **infix** arithmetic expression string (despite the word \"postfix\" in the `:param` line of the docstring) and returns a Python `float`. It supports `+`, `-`, `*`, `/`, `%`, parentheses, and unary minus. Examples: `calculate(\"2 + 3 * 4\") == 14.0`, `calculate(\"2 + 4 / 4\") == 3.0`, `calculate(\"(2 + 3) * 4\") == 20.0`.\n- `transform(expression)` returns a normalized string with all whitespace removed and a single trailing `=` stripped if present. Unary minus signs (a `-` at string index 0 or immediately following one of `+`, `-`, `*`, `/`, `(`, `E`, `e`) are rewritten as `~`. Special case: if the result starts with `~(`, replace that leading `~` with `-` and prepend `0`. Exact examples: `transform(\"2 + 3 * 4\") == \"2+3*4\"`; `transform(\"-2 + (-3) * 4\") == \"~2+(~3)*4\"`; `transform(\"~(1 + 1)\") == \"0-(1+1)\"`.\n- `prepare(expression)` converts a normalized infix string (such as `\"2+3*4\"`) into postfix/RPN tokens and appends those token strings to `self.postfix_stack` (a `collections.deque`). Multi-character operand tokens such as decimals/numbers are kept together as single string tokens. On a fresh instance, `prepare(\"\")` leaves `self.postfix_stack` equal to `deque([])` (an empty deque).\n- `is_operator(c)` returns `True` iff `c` is one of `'+'`, `'-'`, `'*'`, `'/'`, `'('`, `')'`, `'%'` (note parentheses are included), and `False` for digits such as `'5'`.\n- `compare(cur, peek)` treats `'%'` as `'/'` for both arguments, maps characters to priorities via `operat_priority = [0, 3, 2, 1, -1, 1, 0, 2]` at index `ord(op) - 40` (equivalently `(`:0, `*`:2, `/`:2, `%`:2, `+`:1, `-`:1, `)` :3), and returns `priority(peek) >= priority(cur)`. Concretely: `compare(\"+\", \"-\")` is `True`, `compare(\"*\", \"/\")` is `True`, `compare(\"+\", \"*\")` is `True`, `compare(\"*\", \"+\")` is `False`, `compare(\"%\", \"+\")` is `False`, `compare(\"+\", \"%\")` is `True`.\n- `_calculate(first_value, second_value, current_op)` is a `@staticmethod` taking two operand strings and an operator string and returning a `decimal.Decimal` computed via `Decimal(first_value)` and `Decimal(second_value)` for `+`, `-`, `*`, `/`, `%` (e.g. `_calculate(\"6\", \"2\", \"%\") == Decimal(0)`); for any other operator it raises `ValueError`.\n\nA public smoke test script `smoke_check.py` is provided in the workspace. Run it with `python smoke_check.py` (it must exit with code 0 and print nothing on success). Grading runs a separate, larger private `unittest` suite against `solution.py` only.\n\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "288cbdac09648502cc42784a79216e98bf2321ce8b92961ab5c64ce3b07890c1",
+  "prompt_utf8_bytes": 6816,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": true,
+  "self_contained_note": "All initial workspace files are inline in setup.files; only a Python interpreter is needed.",
+  "setup": {
+    "type": "inline_files",
+    "files": {
+      "solution.py": "import re\nfrom collections import deque\nfrom decimal import Decimal\n\n\nclass ExpressionCalculator:\n    \"\"\"\n    This is a class in Python that can perform calculations with basic arithmetic operations, including addition, subtraction, multiplication, division, and modulo.\n    \"\"\"\n\n    def __init__(self):\n        \"\"\"\n        Initialize the expression calculator\n        \"\"\"\n        self.postfix_stack = deque()\n        self.operat_priority = [0, 3, 2, 1, -1, 1, 0, 2]\n\n    def calculate(self, expression):\n        \"\"\"\n        Calculate the result of the given postfix expression\n        :param expression: string, the postfix expression to be calculated\n        :return: float, the calculated result\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.calculate(\"2 + 3 * 4\")\n        14.0\n\n        \"\"\"\n\n\n    def prepare(self, expression):\n        \"\"\"\n        Prepare the infix expression for conversion to postfix notation\n        :param expression: string, the infix expression to be prepared\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.prepare(\"2+3*4\")\n\n        expression_calculator.postfix_stack = ['2', '3', '4', '*', '+']\n        \"\"\"\n\n\n    @staticmethod\n    def is_operator(c):\n        \"\"\"\n        Check if a character is an operator in {'+', '-', '*', '/', '(', ')', '%'}\n        :param c: string, the character to be checked\n        :return: bool, True if the character is an operator, False otherwise\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.is_operator(\"+\")\n        True\n\n        \"\"\"\n\n\n    def compare(self, cur, peek):\n        \"\"\"\n        Compare the precedence of two operators\n        :param cur: string, the current operator\n        :param peek: string, the operator at the top of the operator stack\n        :return: bool, True if the current operator has higher or equal precedence, False otherwise\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.compare(\"+\", \"-\")\n        True\n\n        \"\"\"\n\n\n    @staticmethod\n    def _calculate(first_value, second_value, current_op):\n        \"\"\"\n        Perform the mathematical calculation based on the given operands and operator\n        :param first_value: string, the first operand\n        :param second_value: string, the second operand\n        :param current_op: string, the operator\n        :return: decimal.Decimal, the calculated result\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator._calculate(\"2\", \"3\", \"+\")\n        5.0\n\n        \"\"\"\n\n\n    @staticmethod\n    def transform(expression):\n        \"\"\"\n        Transform the infix expression to a format suitable for conversion\n        :param expression: string, the infix expression to be transformed\n        :return: string, the transformed expression\n        >>> expression_calculator = ExpressionCalculator()\n        >>> expression_calculator.transform(\"2 + 3 * 4\")\n        \"2+3*4\"\n\n        \"\"\"\n\n",
+      "smoke_check.py": "from solution import *\nfrom collections import deque\nfrom decimal import Decimal\ncalc = ExpressionCalculator()\nassert calc.calculate(\"2 + 3 * 4\") == 14.0\nassert calc.calculate(\"(2 + 3) * 4\") == 20.0\nassert calc.transform(\"2 + 3 * 4\") == \"2+3*4\"\nassert calc.transform(\"-2 + (-3) * 4\") == \"~2+(~3)*4\"\nassert calc.transform(\"~(1 + 1)\") == \"0-(1+1)\"\nc2 = ExpressionCalculator()\nc2.prepare(\"2+3*4\")\nassert c2.postfix_stack == deque(['2', '3', '4', '*', '+'])\nc3 = ExpressionCalculator(); c3.prepare(\"\")\nassert c3.postfix_stack == deque([])\nassert ExpressionCalculator.is_operator('(') is True and ExpressionCalculator.is_operator('5') is False\nassert calc.compare(\"+\", \"*\") is True and calc.compare(\"*\", \"+\") is False\nassert calc.compare(\"%\", \"+\") is False and calc.compare(\"+\", \"%\") is True\nassert calc._calculate(\"6\", \"2\", \"%\") == Decimal(0)\n"
+    },
+    "file_sha256": {
+      "solution.py": "ef562f8798a7ed32d5446db1018832b405b6111e486c072f4b24fc5edaef2344",
+      "smoke_check.py": "1983789d923bdaca0c28fc8a943b075aacf1ccb24d1fd08537e064f7e2be6695"
+    },
+    "template": {
+      "kind": "class_skeleton_only",
+      "repo_url": "https://github.com/ClassEval-100/ClassEval",
+      "class_eval_task_index": 39
+    },
+    "repo_url": "https://github.com/ClassEval-100/ClassEval",
+    "base_commit": null,
+    "requires_external_repo_download_at_build_time": false,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": false,
+    "notes": [
+      "Workspace is fully specified by setup.files (solution.py public skeleton and smoke_check.py); write these files verbatim into a fresh workspace directory.",
+      "template.repo_url for ClassEval is provenance metadata only; downloading ClassEval is NOT required.",
+      "Allowed grading collection is verification.allowed_source (only solution.py); agent edits to smoke_check.py or extra files are ignored by the verifier."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.12_classeval",
+    "python_version": "3.12",
+    "preinstalled_packages": [],
+    "notes": "Standard library only. Verified on CPython 3.12.12. Runs on CPython 3.9+ as well after preflight.",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.12 stdlib (python3.12_classeval)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "smoke_check.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONNOUSERSITE": "1"
+    },
+    "expected_returncode": 0
+  },
+  "provenance": {
+    "provenance_id": "ClassEval_39",
+    "provenance_dataset": "ClassEval",
+    "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+    "public_manifest_mapping_id": "ClassEval_39",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": null,
+    "reference_metrics": {
+      "methods": 6,
+      "reference_loc": 111,
+      "official_test_count": 37
+    }
+  }
+}

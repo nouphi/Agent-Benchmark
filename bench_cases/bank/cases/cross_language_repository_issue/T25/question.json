@@ -1,0 +1,109 @@
+{
+  "id": "T25",
+  "title": "Immutable.js OrderedMap/OrderedSet hashCode size",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "JavaScript (TypeScript tests)",
+  "category": "cross_language_repository_issue",
+  "track": "C_cross_language_repo",
+  "task_category": "Bug Fix",
+  "difficulty_hint": "small real-repo fix (see curated prompt for complete contract)",
+  "evidence_label": "F3",
+  "evidence_labels_all": [
+    "F3"
+  ],
+  "prompt": "In this immutable data-structure library, `hashCollection(collection)` computes hash codes for `OrderedMap` and `OrderedSet`. It currently passes the return value of `collection.__iterate(...)` (a count of visited entries or similar accumulator result) as the `size` argument to `murmurHashOfSize(size, h)`. When two collections contain the same logical values (and compare equal) after different operation histories—such as removing a key or removing and re-adding a key—this count differs from the true collection size, so equal collections can produce different hash codes.\n\nRequired behavior:\n- Equal `OrderedSet` values must have equal `hashCode()` values even if constructed through different operation sequences:\n  - `OrderedSet(['hello']).hashCode()` must equal `OrderedSet(['goodbye', 'hello']).remove('goodbye').hashCode()`.\n- Equal `OrderedMap` values must have equal `hashCode()` values:\n  - `const m1 = OrderedMap({ b: 'b' });`\n  - `const m2 = OrderedMap({ a: 'a', b: 'b' }).remove('a');`\n  - `const m3 = OrderedMap({ b: 'b' }).remove('b').set('b', 'b');`\n  - `m1.hashCode()` must equal `m2.hashCode()` and `m1.hashCode()` must equal `m3.hashCode()`.\n- Fix the hash computation to use the collection's actual logical size (`collection.size`) in `murmurHashOfSize` rather than relying on `__iterate`'s return value, while keeping the hashing loop and existing equality semantics intact (ordered collections still respect order for equality and hashing where already ordered-sensitive—do not break existing OrderedMap/OrderedSet behavior).\n- All existing OrderedMap and OrderedSet unit behaviors (insertion order, equality order sensitivity, remove/merge/map/set) must remain unchanged.\n\nAllowed edits: files under `src/` only. Do not modify anything under `__tests__/`, any snapshot, `package.json`, lockfiles, or Jest/Rollup configuration files. Do not run `npm install` or build packaging scripts; Jest is configured to resolve from `src/` when `CI` is empty/unset.\n\nVisible regression check (Node 20 and preinstalled `node_modules` are provided; keep `CI` unset or empty in the environment):\n`node node_modules/jest/bin/jest.js --ci --runInBand --coverage=false --cacheDirectory=.bench-tmp/jest-cache __tests__/OrderedMap.ts __tests__/OrderedSet.ts`\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "19cf59f25dbd72f98fb9ac72fe91269a1ff552b7635d57d23fe4c6c7499453b8",
+  "prompt_utf8_bytes": 3126,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": false,
+  "self_contained_note": "NOT self-contained in JSON: requires external repository checkout at base_commit plus preinstalled dependencies/node_modules/offline Maven repo prepared into a clean template.",
+  "setup": {
+    "type": "repo_template",
+    "files": {},
+    "file_sha256": {},
+    "template": {
+      "repo_url": "https://github.com/immutable-js/immutable-js",
+      "base_commit": "77434b3cbbc8ee21206f4cc6965e1c9b09cc92b6"
+    },
+    "repo_url": "https://github.com/immutable-js/immutable-js",
+    "base_commit": "77434b3cbbc8ee21206f4cc6965e1c9b09cc92b6",
+    "requires_external_repo_download_at_build_time": true,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": true,
+    "notes": [
+      "Build phase is the ONLY phase allowed network access: fetch repo_url and checkout exact 40-char base_commit with core.autocrlf=false (LF line endings).",
+      "Export a clean source snapshot without .git (or squash to one root commit with no remotes/tags/branches/reflogs) into a read-only clean template directory named by task id.",
+      "Never run editable pip install pointing into a copied run workspace; use shared dependency-only virtualenvs and point PYTHONPATH (or workspace cwd for SymPy bin/test) at each run copy.",
+      "Warm dependency caches in a scratch build copy (Python wheelhouse + shared venv, Maven local repository via gold test run, or npm ci/node_modules from lockfile), then discard all compiled gold artifacts, .pyc, and Maven target/ from the frozen base template.",
+      "Before agent runs: copy clean template into a fresh isolated agent workspace, put runtime binaries/venv Scripts (or bin) and JDK bin on PATH in the child env only, and expose ONLY prompt + workspace to the agent.",
+      "For verification: verify_task copies the pristine clean template again into a separate temp verifier directory and copies ONLY candidate files matching verification.allowed_source.",
+      "Prompt states that the workspace is already prepared with runtime and dependencies; the runner MUST prepare that workspace from the prebuilt template before starting the agent. setup.files is empty because base source is not embedded in JSON."
+    ]
+  },
+  "environment": {
+    "language": "JavaScript (TypeScript tests)",
+    "runtime_family": "node20_jest",
+    "node_version": "20 LTS",
+    "jest_major": "27/29 per base commit",
+    "notes": "Invoke node node_modules/jest/bin/jest.js directly. Keep CI unset or empty (falsy) so Jest resolver loads src/Immutable.js without any shell build scripts.",
+    "base_commit_full": "77434b3cbbc8ee21206f4cc6965e1c9b09cc92b6",
+    "repo_url": "https://github.com/immutable-js/immutable-js",
+    "executable_kind": "node",
+    "required_toolchains": [
+      "Node.js 20 LTS",
+      "Preinstalled node_modules + Jest from repo lockfile",
+      "git CLI (verifier patch apply only)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "node",
+    "args": [
+      "node_modules/jest/bin/jest.js",
+      "--ci",
+      "--runInBand",
+      "--coverage=false",
+      "--cacheDirectory=.bench-tmp/jest-cache",
+      "__tests__/OrderedMap.ts",
+      "__tests__/OrderedSet.ts"
+    ],
+    "cwd": ".",
+    "env": {
+      "CI": ""
+    },
+    "maven_extra_note": "On Windows invoke mvn.cmd via cmd.exe /c or subprocess argv list; add -s <maven_settings_xml> -Dmaven.repo.local=<m2_repo> exactly as verifier does."
+  },
+  "provenance": {
+    "provenance_id": "immutable-js__immutable-js-2005",
+    "provenance_dataset": "SWE-bench Multilingual",
+    "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Multilingual",
+    "public_manifest_mapping_id": "immutable-js__immutable-js-2005",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": {
+      "source_files": {
+        "src/CollectionImpl.js": {
+          "add": 4,
+          "del": 2
+        }
+      },
+      "source_file_count": 1,
+      "source_added": 4,
+      "source_deleted": 2,
+      "all_modified_files": [
+        "CHANGELOG.md",
+        "src/CollectionImpl.js"
+      ]
+    },
+    "reference_metrics": null
+  }
+}

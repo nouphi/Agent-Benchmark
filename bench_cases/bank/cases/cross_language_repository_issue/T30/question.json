@@ -1,0 +1,114 @@
+{
+  "id": "T30",
+  "title": "Prettier SCSS @use with(...) map formatting",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "JavaScript",
+  "category": "cross_language_repository_issue",
+  "track": "C_cross_language_repo",
+  "task_category": "Bug Fix",
+  "difficulty_hint": "small real-repo fix (see curated prompt for complete contract)",
+  "evidence_label": "HV-S",
+  "evidence_labels_all": [
+    "HV-S"
+  ],
+  "prompt": "In this code formatter, SCSS `@use ... with (...)` configuration maps are formatted poorly: nested Sass maps inside a `with (...)` clause do not break and indent consistently as maps (nested entries can be misaligned), trailing commas in nested maps do not respect the `trailingComma` option correctly, and string quotes in `@use` configuration values do not follow Prettier's default double-quote style.\n\nRequired behavior:\n- Given SCSS input like:\n```\n@use \"@fylgja/base\" with (\n  $family-main: (\n  Rubik,\n    Roboto,\n    system-ui,\n    sans-serif,\n  ),\n  $font-weight: 350,\n  $h1-font-weight: 500,\n  $h2-font-weight: 500,\n  $h3-font-weight: 500\n);\n\n@use 'library' with (\n  $black: #222,\n  $border-radius: 0.1rem\n);\n```\n- With default options (`parsers: ['scss']`, `printWidth: 80`, default quotes and trailing commas), the formatted output must be:\n```\n@use \"@fylgja/base\" with (\n  $family-main: (\n    Rubik,\n    Roboto,\n    system-ui,\n    sans-serif,\n  ),\n  $font-weight: 350,\n  $h1-font-weight: 500,\n  $h2-font-weight: 500,\n  $h3-font-weight: 500\n);\n\n@use \"library\" with (\n  $black: #222,\n  $border-radius: 0.1rem\n);\n```\n  In particular, entries of the nested `$family-main` map (`Rubik`, `Roboto`, etc.) are indented by 4 spaces (two 2-space levels inside `@use ... with (` -> nested map `(`), the last nested map entry has a trailing comma by default, and `'library'` becomes `\"library\"`.\n- With `{ trailingComma: \"none\" }`, the SAME nested entries stay indented 4 spaces and there is NO trailing comma after `sans-serif` (`sans-serif` is the last entry inside the nested map, with no comma), while outer map entries keep their expected formatting consistent with the formatter's map-printing logic (in the reference output the outer last entry `$h3-font-weight: 500` has no trailing comma).\n- Strings in `@use ... with (...)` values follow Prettier's quote rules: single-quoted `'library'` is printed with double quotes `\"library\"` under default `singleQuote: false`, and remains single-quoted when `singleQuote: true`.\n- Other SCSS formatting cases (including existing SCSS quote regression snapshots and `@use 'library' as *;` forms) must stay correct; where `@use ... with (...)` breaks across lines, open with `with (` and close with `);` on its own line rather than breaking awkwardly before the parenthesis.\n\nAllowed edits: files under `src/` only. Do not modify anything under `tests/`, any `__snapshots__` files, `package.json`, or Jest config files. Do not install dependencies.\n\nVisible regression check (Node 20 and preinstalled `node_modules` are provided; do NOT set `NODE_ENV=production` or `INSTALL_PACKAGE`. Grading applies new and updated SCSS configuration/snapshot tests, some of which expect the new output rather than the old snapshot in this checkout):\n`node node_modules/jest/bin/jest.js --ci --runInBand --coverage=false --cacheDirectory=.bench-tmp/jest-cache tests/format/scss/quotes/jsfmt.spec.js`\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "ab1cee318affbd4cc608e34edaff9d1fa3715506336ab726f2a68d9c1481ce7e",
+  "prompt_utf8_bytes": 3787,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": false,
+  "self_contained_note": "NOT self-contained in JSON: requires external repository checkout at base_commit plus preinstalled dependencies/node_modules/offline Maven repo prepared into a clean template.",
+  "setup": {
+    "type": "repo_template",
+    "files": {},
+    "file_sha256": {},
+    "template": {
+      "repo_url": "https://github.com/prettier/prettier",
+      "base_commit": "5909f5b3f191a0a32f759e1f4378477d3b90e28e"
+    },
+    "repo_url": "https://github.com/prettier/prettier",
+    "base_commit": "5909f5b3f191a0a32f759e1f4378477d3b90e28e",
+    "requires_external_repo_download_at_build_time": true,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": true,
+    "notes": [
+      "Build phase is the ONLY phase allowed network access: fetch repo_url and checkout exact 40-char base_commit with core.autocrlf=false (LF line endings).",
+      "Export a clean source snapshot without .git (or squash to one root commit with no remotes/tags/branches/reflogs) into a read-only clean template directory named by task id.",
+      "Never run editable pip install pointing into a copied run workspace; use shared dependency-only virtualenvs and point PYTHONPATH (or workspace cwd for SymPy bin/test) at each run copy.",
+      "Warm dependency caches in a scratch build copy (Python wheelhouse + shared venv, Maven local repository via gold test run, or npm ci/node_modules from lockfile), then discard all compiled gold artifacts, .pyc, and Maven target/ from the frozen base template.",
+      "Before agent runs: copy clean template into a fresh isolated agent workspace, put runtime binaries/venv Scripts (or bin) and JDK bin on PATH in the child env only, and expose ONLY prompt + workspace to the agent.",
+      "For verification: verify_task copies the pristine clean template again into a separate temp verifier directory and copies ONLY candidate files matching verification.allowed_source.",
+      "Prompt states that the workspace is already prepared with runtime and dependencies; the runner MUST prepare that workspace from the prebuilt template before starting the agent. setup.files is empty because base source is not embedded in JSON."
+    ]
+  },
+  "environment": {
+    "language": "JavaScript",
+    "runtime_family": "node20_jest",
+    "node_version": "20 LTS",
+    "jest_major": 27,
+    "notes": "Invoke node node_modules/jest/bin/jest.js directly with --ci (never NODE_ENV=production or INSTALL_PACKAGE).",
+    "base_commit_full": "5909f5b3f191a0a32f759e1f4378477d3b90e28e",
+    "repo_url": "https://github.com/prettier/prettier",
+    "executable_kind": "node",
+    "required_toolchains": [
+      "Node.js 20 LTS",
+      "Preinstalled node_modules + Jest from repo lockfile",
+      "git CLI (verifier patch apply only)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "node",
+    "args": [
+      "node_modules/jest/bin/jest.js",
+      "--ci",
+      "--runInBand",
+      "--coverage=false",
+      "--cacheDirectory=.bench-tmp/jest-cache",
+      "tests/format/scss/quotes/jsfmt.spec.js"
+    ],
+    "cwd": ".",
+    "env": {
+      "TZ": "UTC",
+      "NODE_ENV": "development"
+    },
+    "maven_extra_note": "On Windows invoke mvn.cmd via cmd.exe /c or subprocess argv list; add -s <maven_settings_xml> -Dmaven.repo.local=<m2_repo> exactly as verifier does."
+  },
+  "provenance": {
+    "provenance_id": "prettier__prettier-11637",
+    "provenance_dataset": "SWE-PolyBench_Verified",
+    "provenance_url": "https://huggingface.co/datasets/AmazonScience/SWE-PolyBench_Verified",
+    "public_manifest_mapping_id": "prettier__prettier-11637",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": {
+      "source_files": {
+        "src/language-css/printer-postcss.js": {
+          "add": 20,
+          "del": 2
+        },
+        "src/language-css/utils.js": {
+          "add": 25,
+          "del": 0
+        }
+      },
+      "source_file_count": 2,
+      "source_added": 45,
+      "source_deleted": 2,
+      "all_modified_files": [
+        "changelog_unreleased/scss/11637.md",
+        "src/language-css/printer-postcss.js",
+        "src/language-css/utils.js"
+      ]
+    },
+    "reference_metrics": null
+  }
+}

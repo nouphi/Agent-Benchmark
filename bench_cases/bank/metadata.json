@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "source": {
+    "report_markdown": "coding_agent_token_cost_benchmarks.md",
+    "report_title": "Medium-Size, Pure-Logic Coding Benchmark Problems for Comparing Agent Token Cost",
+    "public_manifest": "benchmark_tasks_public.json",
+    "private_manifest": "benchmark_verifier_private.json",
+    "reference_verifier": "reference_offline_verifier.py",
+    "workflow_diagram": "offline_token_bench_workflow.png",
+    "source_manifest_schema_version": "1.0",
+    "input_sha256": {
+      "coding_agent_token_cost_benchmarks.md": "283c214257efd402534342fb849ca64709d1be1739a3e0cc207170e1d243e158",
+      "benchmark_tasks_public.json": "a46cc26dda9f54c088484164c6eb941c9e9f8bf23219bf4d42817a06b12bef12",
+      "benchmark_verifier_private.json": "ef7ca7adb129edba9365927228735c8243ccfdb1790c8ac7f5d52bb46ac6777f",
+      "reference_offline_verifier.py": "59eb9b51c7098c6ed876b6e5ab43a576c62145a12621a580f87f62b2a1c5525b"
+    },
+    "canonicalization_notes": [
+      "T01-T30 preserve the original source prompts. T31-T54 are original CLI projects with hashed inline setup and private executable checks.",
+      "All single-turn prompts: task.prompt is the exact user message; followups is [] and num_turns is 1.",
+      "Private verifier records are inlined under tasks[].verification (all fields except task_id, which is tasks[].id, plus execution_policy metadata).",
+      "Public initial_files are inlined under setup.files verbatim; setup.file_sha256 hashes UTF-8 file bytes for bit-wise checks.",
+      "Public metadata retained: language, track, difficulty_hint, evidence labels, visible_check, runtime (in environment), template (in setup).",
+      "verification.execution_policy.candidate_deletions_applied=false matches reference_offline_verifier.py code (see known_source_discrepancies)."
+    ],
+    "extension": "T31-T54 Windows CLI projects. Only the canonical manifest contains these tasks."
+  },
+  "security": {
+    "contains_private_tests_and_gold_patches": true,
+    "confidentiality_warning": "EVALUATOR/RUNNER ONLY. Never mount the bench bank (metadata, questions, answers or verification gates) into an agent workspace or include it in LLM context.",
+    "agent_facing_rule": "Expose ONLY task.prompt and the prepared task workspace to the agent. Never mount or paste the private verifier manifest, dataset IDs, gold patches, or test patches into the agent context.",
+    "exact_agent_input": "Send only task.prompt. Materialize inline_files verbatim or copy the pinned repository template. Never include evaluator metadata.",
+    "network_and_git_policy": "Agent task processes must have no network egress (except the LLM gateway if external) and no .git remotes/history; verifier applies hidden test patches in a separate fresh directory after agent exit."
+  },
+  "toolchains_required": [
+    "CPython 3.9 (two dependency venvs/families: python3.9_sympy with mpmath==1.3.0, flake8-comprehensions; python3.9_pytest with pinned pytest deps)",
+    "CPython 3.12 (stdlib-only ClassEval verifier/runtime family python3.12_classeval; source notes 3.9+ works after preflight and canonical tests also pass on newer Python)",
+    "Git CLI on PATH (verifier runs: git apply --whitespace=nowarn <patch_file> with shell=False)",
+    "JDK 11 (Temurin or Amazon Corretto; T21 passes -Djava.version=8 to override Gson 1.6 compiler property)",
+    "Apache Maven 3.9.x (mvn on POSIX, mvn.cmd via cmd.exe /c on Windows; pre-populated offline m2_repo and benchmark-owned settings.xml)",
+    "Node.js 20 LTS (node executable; preinstalled node_modules and Jest from lockfiles: Jest 27/29 for Immutable.js, Jest 22 for Day.js, Jest 27 for Prettier)",
+    "Project-local CPython 3.12 for offline CLI projects T31-T54"
+  ],
+  "toolchains_not_required": [
+    "gcc",
+    "rustc",
+    "go",
+    "Docker",
+    "conda",
+    "databases",
+    "browsers",
+    "MCP/ACP servers"
+  ],
+  "runtime_environments": {
+    "python3.9_sympy": {
+      "executable_kind": "python_venv",
+      "python_version": "3.9",
+      "node_version": null,
+      "jdk": null,
+      "maven": null,
+      "packages_per_task": {
+        "T01": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ],
+        "T02": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ],
+        "T03": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ],
+        "T04": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ],
+        "T05": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ],
+        "T06": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ],
+        "T07": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ],
+        "T08": [
+          "mpmath==1.3.0",
+          "flake8-comprehensions"
+        ]
+      },
+      "required_toolchains": [
+        "CPython 3.9 (project venv python3.9_sympy)",
+        "git CLI (verifier patch apply only)"
+      ],
+      "tasks": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08"
+      ],
+      "runtime_config_mapping": "python_executables.python3.9_sympy"
+    },
+    "python3.9_pytest": {
+      "executable_kind": "python_venv",
+      "python_version": "3.9",
+      "node_version": null,
+      "jdk": null,
+      "maven": null,
+      "packages_per_task": {
+        "T09": [
+          "atomicwrites==1.4.1",
+          "attrs==23.1.0",
+          "more-itertools==10.1.0",
+          "packaging==23.1",
+          "pluggy==0.13.1",
+          "py==1.11.0",
+          "wcwidth==0.2.6"
+        ],
+        "T10": [
+          "attrs==23.1.0",
+          "iniconfig==2.0.0",
+          "packaging==23.1",
+          "pluggy==0.13.1",
+          "py==1.11.0",
+          "toml==0.10.2"
+        ]
+      },
+      "required_toolchains": [
+        "CPython 3.9 (project venv python3.9_pytest)",
+        "git CLI (verifier patch apply only)"
+      ],
+      "tasks": [
+        "T09",
+        "T10"
+      ],
+      "runtime_config_mapping": "python_executables.python3.9_pytest"
+    },
+    "python3.12_classeval": {
+      "executable_kind": "python_venv",
+      "python_version": "3.12",
+      "node_version": null,
+      "jdk": null,
+      "maven": null,
+      "packages_per_task": {
+        "T11": [],
+        "T12": [],
+        "T13": [],
+        "T14": [],
+        "T15": [],
+        "T16": [],
+        "T17": [],
+        "T18": [],
+        "T19": [],
+        "T20": []
+      },
+      "required_toolchains": [
+        "CPython 3.12 stdlib (python3.12_classeval)"
+      ],
+      "tasks": [
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20"
+      ],
+      "runtime_config_mapping": "python_executables.python3.12_classeval"
+    },
+    "jdk11_maven": {
+      "executable_kind": "maven",
+      "python_version": null,
+      "node_version": null,
+      "jdk": "Temurin or Amazon Corretto JDK 11",
+      "maven": "Apache Maven 3.9.x",
+      "packages_per_task": {
+        "T21": [],
+        "T22": [],
+        "T23": [],
+        "T24": []
+      },
+      "required_toolchains": [
+        "JDK 11 (Temurin or Corretto)",
+        "Apache Maven 3.9.x (mvn/mvn.cmd, not mvnd)",
+        "git CLI (verifier patch apply only)"
+      ],
+      "tasks": [
+        "T21",
+        "T22",
+        "T23",
+        "T24"
+      ],
+      "runtime_config_mapping": "maven_cmd (+ m2_repo, maven_settings_xml, optional jdk_home)"
+    },
+    "node20_jest": {
+      "executable_kind": "node",
+      "python_version": null,
+      "node_version": "20 LTS",
+      "jdk": null,
+      "maven": null,
+      "packages_per_task": {
+        "T25": [],
+        "T26": [],
+        "T27": [],
+        "T28": [],
+        "T29": [],
+        "T30": []
+      },
+      "required_toolchains": [
+        "Node.js 20 LTS",
+        "Preinstalled node_modules + Jest from repo lockfile",
+        "git CLI (verifier patch apply only)"
+      ],
+      "tasks": [
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T30"
+      ],
+      "runtime_config_mapping": "node_cmd"
+    },
+    "python3.12_cli": {
+      "executable_kind": "python_venv",
+      "python_version": "3.12",
+      "packages_per_task": {
+        "T31": [],
+        "T32": [],
+        "T33": [],
+        "T34": [],
+        "T35": [],
+        "T36": [],
+        "T37": [],
+        "T38": [],
+        "T39": [],
+        "T40": [],
+        "T41": [],
+        "T42": [],
+        "T43": [],
+        "T44": [],
+        "T45": [],
+        "T46": [],
+        "T47": [],
+        "T48": [],
+        "T49": [],
+        "T50": [],
+        "T51": [],
+        "T52": [],
+        "T53": [],
+        "T54": []
+      },
+      "tasks": [
+        "T31",
+        "T32",
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T37",
+        "T38",
+        "T39",
+        "T40",
+        "T41",
+        "T42",
+        "T43",
+        "T44",
+        "T45",
+        "T46",
+        "T47",
+        "T48",
+        "T49",
+        "T50",
+        "T51",
+        "T52",
+        "T53",
+        "T54"
+      ],
+      "required_toolchains": [
+        "CPython 3.12 stdlib"
+      ],
+      "runtime_config_mapping": "python_executables.python3.12_cli"
+    }
+  },
+  "runtime_config": {
+    "description": "Optional JSON config (or dict passed to verify_task runtime_config=...) locating prebuilt native runtimes and caches. ClassEval works with defaults (uses current sys.executable if python3.12_classeval not mapped).",
+    "shape": {
+      "python_executables": {
+        "python3.9_sympy": "<absolute path to Python 3.9 sympy venv python[.exe]>",
+        "python3.9_pytest": "<absolute path to Python 3.9 pytest venv python[.exe]>",
+        "python3.12_classeval": "<absolute path to Python 3.12 python[.exe] (optional fallback: current interpreter)>",
+        "python3.12_cli": "Project-local CPython 3.12, standard library only"
+      },
+      "node_cmd": "node",
+      "maven_cmd": "mvn.cmd (Windows) or mvn (POSIX); full path allowed",
+      "m2_repo": "<absolute path to pre-populated offline Maven repository>",
+      "maven_settings_xml": "<absolute path to benchmark-owned settings.xml>",
+      "jdk_home": "<absolute path to JDK 11 home (sets JAVA_HOME for verifier subprocess)>",
+      "template_root": "<optional directory containing clean base template directories named T01..T30>",
+      "tmp_root": "<optional short absolute directory for verifier temp dirs (helpful for Windows MAX_PATH)>"
+    }
+  },
+  "verification_model": {
+    "bitwise_comparison_of_agent_outputs": false,
+    "what_bitwise_comparison_applies_to": "Exact prompt strings (prompt_sha256), exact inline setup file bytes (setup.file_sha256), and frozen clean template SHA-256 manifests. Agent correctness is NOT graded by bitwise stdout/output-file hash equality.",
+    "how_grading_works": "In a fresh copy of the clean base template (separate from the agent directory), copy only candidate files matching allowed_source, apply test_patch via git apply --whitespace=nowarn (or write test_official.py from official_test_code for ClassEval), run the verifier command via subprocess argv list with shell=False and offline env, then evaluate structured checks.",
+    "check_types": {
+      "sympy_bin_test (T01-T08)": "Require returncode == 0 from python bin/test -C --verbose <touched_test_file> (whole file covers F2P+P2P) and require every F2P bare test name to appear as a substring in combined stdout+stderr.",
+      "pytest_junitxml (T09-T10)": "Require returncode == 0 from python -m pytest with PYTHONPATH=<verifier_dir>/src; parse JUnit XML for zero failures+errors and ensure every f2p_test_basenames entry appears among executed testcase names.",
+      "unittest_stderr (T11-T20)": "Write fresh solution.py + test_official.py in clean temp dir; run python -m unittest test_official; require returncode == 0, regex Ran (\\d+) tests equal to expected_test_count (13-37), and standalone OK in stderr+stdout.",
+      "maven_surefire_xml (T21-T24)": "Run offline mvn -o -B clean test ...; require returncode == 0 and every required (classname, method name without [param]) testcase present in gson/target/surefire-reports/TEST-*.xml and not failed, errored, or skipped.",
+      "jest_json (T25-T30)": "Run node node_modules/jest/bin/jest.js --ci --runInBand --coverage=false ... --json --outputFile=...; require returncode == 0, numFailedTests == 0, and every expected full assertion name (matched by file_suffix and fullName/title hierarchy) present with status == \"passed\".",
+      "cli_replay (T31-T54)": "Run the candidate package as an isolated subprocess. Compare actual batch files, replay, diff, and invalid-input outcomes from the evaluator."
+    },
+    "public_vs_private_roles": {
+      "prompt": "Only natural-language specification given to the agent (verbatim string).",
+      "setup.files": "Public skeleton/smoke files written into initial workspace (ClassEval only).",
+      "visible_check": "Public regression command safe for the agent to run during problem solving; intentionally different from hidden verifier command on most tasks (T21 and T30 run pre-existing tests because hidden test files do not exist in base checkout; T23/T24 point to stable legacy tests superseded by hidden test_patch).",
+      "verification": "Private evaluator-only data: allowed_source filter, test_patch/gold_patch or official_test_code/gold_solution_code, F2P/P2P lists, exact command/env and report checks. Never expose to agent.",
+      "gold_and_base_preflight": "Before benchmark runs, verify mode=\"gold\" passes 3/3 fresh runs and mode=\"base\" fails on every task for the host OS/runtime; drop any non-clean task for ALL agents."
+    }
+  },
+  "verifier_helper": {
+    "file": "verify_bench.py",
+    "stdlib_only": true,
+    "function_signature": "verify_task(task: dict, workspace: str, *, runtime_config=None, template_dir=None, template_root=None, mode=\"candidate\") -> dict",
+    "returns": "JSON-serializable dict with boolean \"passed\", plus returncode, timed_out, elapsed_sec, stdout_tail/stderr_tail, check-specific fields, or error string on setup/tool failures. Never raises for normal task/test failures.",
+    "modes": {
+      "candidate": "Default: grade agent workspace directory by copying only allowed_source files into a fresh clean verifier workspace.",
+      "gold": "Evaluator preflight: apply verification.gold_patch or write verification.gold_solution_code instead of candidate source (workspace argument ignored for copying).",
+      "base": "Evaluator preflight: leave clean base source untouched (or setup.files skeleton for ClassEval) so hidden F2P tests are expected to fail."
+    },
+    "minimal_runner_example": [
+      "import json",
+      "from verify_bench import verify_task",
+      "from bench_config import load_question_bank",
+      "tasks = {t[\"id\"]: t for t in load_question_bank(\"bench_cases/bank\")[\"tasks\"]}",
+      "result = verify_task(tasks[\"T11\"], r\"C:/runs/agent_1/T11\")",
+      "repo_result = verify_task(tasks[\"T01\"], r\"C:/runs/agent_1/T01\", template_root=r\"C:/bench/templates\", runtime_config=r\"C:/bench/runtime_config.json\")"
+    ]
+  },
+  "scoring": {
+    "per_task_score": "1 if verification passes else 0; token cost must always be reported alongside pass rate.",
+    "token_buckets": [
+      "uncached_input_tokens",
+      "cache_read_tokens",
+      "cache_write_tokens",
+      "output_tokens"
+    ],
+    "token_rules": [
+      "Capture usage at one uniform LLM API gateway proxy for all agents, storing raw usage JSON per call.",
+      "reasoning_tokens (when a subset of output_tokens) is counted once and never added again.",
+      "Normalize provider usage into the four mutually exclusive buckets (OpenAI prompt_tokens includes cached_tokens; Anthropic cache_read/cache_creation reported separately)."
+    ],
+    "metrics": [
+      "Pass@1 (multi-seed mean over >=3 seeds per task and overall mean)",
+      "Mean tokens and dollar-equivalent cost per run across ALL runs including failures",
+      "Dollar-equivalent cost = sum(u_in*P_in + u_cache*P_cache + u_write*P_write + u_out*P_out) / 1e6 using one frozen price sheet",
+      "Portfolio cost per successful solve = total track cost / number of tasks solved (paired with pass rate)",
+      "Conditional cost given solved (diagnostic only; selection-biased if reported alone)",
+      "Paired commonly-solved delta (tokens/cost restricted to tasks or matched seeds solved by both agents, with paired bootstrap CIs)"
+    ],
+    "hold_constant_across_agents": [
+      "exact model ID and snapshot/version date",
+      "provider endpoint tier",
+      "temperature and top_p",
+      "seed where supported",
+      "reasoning/thinking effort parameter",
+      "max output tokens per call",
+      "context window limit",
+      "max agent turns or tool calls",
+      "wall-clock timeout per task",
+      "system-level safety policy",
+      "built-in file/shell tool surface (no MCP/ACP on only one agent)",
+      "exact task.prompt string"
+    ],
+    "recommended_design": {
+      "min_seeds_per_task": 3,
+      "order": "Randomized and interleaved across agents per task rather than blocked by day.",
+      "calibration_shortlist_18_ids": [
+        "T01",
+        "T02",
+        "T04",
+        "T05",
+        "T06",
+        "T08",
+        "T09",
+        "T10",
+        "T13",
+        "T18",
+        "T19",
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T25",
+        "T26",
+        "T27"
+      ],
+      "python_java_starter_12_ids": [
+        "T01",
+        "T02",
+        "T05",
+        "T06",
+        "T08",
+        "T09",
+        "T13",
+        "T18",
+        "T21",
+        "T22",
+        "T23",
+        "T25"
+      ]
+    }
+  },
+  "known_source_discrepancies": [
+    {
+      "id": "no_bitwise_stdout_oracle",
+      "severity": "clarification",
+      "detail": "The reference verifier never compares stdout or output files byte-for-byte against a golden string. It grades hidden unit tests via exit codes, XML/JSON test reports, F2P name presence, and unittest test counts. Use prompt_sha256 / file_sha256 only for bit-wise integrity checks of canonical inputs."
+    },
+    {
+      "id": "repo_workspaces_not_inline",
+      "severity": "runner-requirement",
+      "detail": "Only T11-T20 embed initial workspace files. T01-T10 and T21-T30 contain prompts saying \"workspace is already prepared\" but JSON contains no base source code or dependencies; run_all_bench.py must materialize clean prebuilt repo templates before launching the agent and for every fresh verifier run."
+    },
+    {
+      "id": "repo_preflight_not_native_in_source_study",
+      "severity": "preflight-warning",
+      "detail": "Report Section 5 states the 20 repo tasks were not preflighted natively in the author sandbox (no CPython 3.9 / JDK Maven there); pass/fail evidence came from upstream dataset runs. Local gold (3 consecutive passes) and base (expected fail) preflight per OS is mandatory."
+    },
+    {
+      "id": "t22_provenance_vs_evidence_label",
+      "severity": "metadata-inconsistency",
+      "detail": "T22 carries evidence_label F3 and private evidence text citing Gemini 3 Flash on SWE-bench Multilingual, but provenance_dataset/provenance_url and report Track C table link SWE-PolyBench_Verified (and report text calls T22 PBv preflight scope). Values are preserved verbatim from source manifests; grading uses task id T22 and base_commit, not provenance_dataset."
+    },
+    {
+      "id": "pytest_runtime_notes_nonexistent_keys",
+      "severity": "documentation-bug",
+      "detail": "T09 and T10 environment.notes say \"use pytest5_packages ... and pytest63_packages ...\", but no such keys exist in public JSON; use environment.preinstalled_packages on each task. T10 list has attrs, iniconfig, packaging, pluggy, py, toml (no more-itertools/atomicwrites/wcwidth); confirm exact SWE-bench env spec during gold preflight."
+    },
+    {
+      "id": "class_eval_allowed_scope_wording",
+      "severity": "minor-prompt-wording",
+      "detail": "T11-T20 general rules refer to \"allowed source scope listed above\", but unlike repo prompts those prompts do not contain an \"Allowed edits:\" line; task intro specifies solution.py and verification.allowed_source collects only solution.py. Prompts were kept verbatim and must not be edited between agents."
+    },
+    {
+      "id": "candidate_deletions_not_applied_by_reference",
+      "severity": "behavioral-caveat",
+      "detail": "Private meta.common_rules and reference collect_candidate_source docstring claim deletions inside allowed_source are applied, but reference code only copies present allowed files and never deletes files from clean base. verify_bench.py reproduces reference code behavior (candidate_deletions_applied=false)."
+    },
+    {
+      "id": "provenance_in_public_manifest_meta",
+      "severity": "security-pitfall",
+      "detail": "benchmark_tasks_public.json meta.task_id_mapping and template URLs contain upstream repo/issue identifiers, and the markdown report is evaluator-only. Giving the raw public JSON or markdown to an agent leaks provenance hints; expose only task[\"prompt\"] and prepared workspace. bench_questions.json embeds private patches/tests and must never be mounted in agent context."
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "snapshots": [
+              [
+                "x",
+                0,
+                null,
+                20
+              ],
+              [
+                "y",
+                1,
+                "x",
+                3
+              ],
+              [
+                "a",
+                1,
+                null,
+                12
+              ]
+            ],
+            "keep": 1,
+            "pinned": []
+          },
+          "answer": {
+            "retain": [
+              "a"
+            ],
+            "broken": [],
+            "purge": [
+              "x",
+              "y"
+            ],
+            "freed": 23
+          }
+        },
+        {
+          "payload": {
+            "snapshots": [
+              [
+                "b",
+                1,
+                "c",
+                4
+              ],
+              [
+                "c",
+                2,
+                "b",
+                5
+              ],
+              [
+                "d",
+                3,
+                "c",
+                1
+              ]
+            ],
+            "keep": 1,
+            "pinned": [
+              "z",
+              "c"
+            ]
+          },
+          "answer": {
+            "retain": [
+              "b",
+              "c",
+              "d"
+            ],
+            "broken": [
+              "c",
+              "d",
+              "z"
+            ],
+            "purge": [],
+            "freed": 0
+          }
+        },
+        {
+          "payload": {
+            "snapshots": [],
+            "keep": 0,
+            "pinned": []
+          },
+          "answer": {
+            "retain": [],
+            "broken": [],
+            "purge": [],
+            "freed": 0
+          }
+        },
+        {
+          "payload": {
+            "snapshots": [
+              [
+                "s",
+                5,
+                "bad",
+                8
+              ],
+              [
+                "p",
+                6,
+                "s",
+                4
+              ],
+              [
+                "x",
+                7,
+                null,
+                1
+              ],
+              [
+                "y",
+                0,
+                null,
+                4
+              ]
+            ],
+            "keep": 0,
+            "pinned": [
+              "p",
+              "s",
+              "p"
+            ]
+          },
+          "answer": {
+            "retain": [
+              "p",
+              "s"
+            ],
+            "broken": [
+              "p",
+              "s"
+            ],
+            "purge": [
+              "y",
+              "x"
+            ],
+            "freed": 5
+          }
+        }
+      ]
+    }
+  }
+}

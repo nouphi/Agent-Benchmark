@@ -1,0 +1,235 @@
+{
+  "provenance_id": "google__gson-2479",
+  "provenance_dataset": "SWE-PolyBench_Verified",
+  "provenance_url": "https://huggingface.co/datasets/AmazonScience/SWE-PolyBench_Verified",
+  "repo_url": "https://github.com/google/gson",
+  "base_commit": "4dfae77af3d543bea2782f85a154cc070290f086",
+  "evidence": {
+    "labels": [
+      "HV-S"
+    ],
+    "kind": "human_verified_small_spec_augmented",
+    "detail": "PBv human-verified Feature task; small single/two-file fix; spec augmented with exact acceptance examples."
+  },
+  "task_category": "Feature",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "gson/src/main/"
+    ],
+    "forbidden_dir_names": [
+      "test",
+      "target"
+    ]
+  },
+  "test_patch": "diff --git a/gson/src/test/java/com/google/gson/GsonBuilderTest.java b/gson/src/test/java/com/google/gson/GsonBuilderTest.java\n--- a/gson/src/test/java/com/google/gson/GsonBuilderTest.java\n+++ b/gson/src/test/java/com/google/gson/GsonBuilderTest.java\n@@ -17,6 +17,7 @@\n package com.google.gson;\n \n import static com.google.common.truth.Truth.assertThat;\n+import static org.junit.Assert.assertThrows;\n import static org.junit.Assert.fail;\n \n import com.google.gson.stream.JsonReader;\n@@ -254,4 +255,39 @@ public void testSetStrictness() throws IOException {\n     assertThat(gson.newJsonReader(new StringReader(\"{}\")).getStrictness()).isEqualTo(STRICTNESS);\n     assertThat(gson.newJsonWriter(new StringWriter()).getStrictness()).isEqualTo(STRICTNESS);\n   }\n+\n+  @Test\n+  public void testRegisterTypeAdapterForObjectAndJsonElements() {\n+    final String ERROR_MESSAGE = \"Cannot override built-in adapter for \";\n+    Type[] types = {\n+        Object.class,\n+        JsonElement.class,\n+        JsonArray.class,\n+    };\n+    GsonBuilder gsonBuilder = new GsonBuilder();\n+    for (Type type : types) {\n+      IllegalArgumentException e = assertThrows(IllegalArgumentException.class,\n+          () -> gsonBuilder.registerTypeAdapter(type, NULL_TYPE_ADAPTER));\n+      assertThat(e).hasMessageThat().isEqualTo(ERROR_MESSAGE + type);\n+    }\n+  }\n+\n+\n+  @Test\n+  public void testRegisterTypeHierarchyAdapterJsonElements() {\n+    final String ERROR_MESSAGE = \"Cannot override built-in adapter for \";\n+    Class<?>[] types = {\n+        JsonElement.class,\n+        JsonArray.class,\n+    };\n+    GsonBuilder gsonBuilder = new GsonBuilder();\n+    for (Class<?> type : types) {\n+      IllegalArgumentException e = assertThrows(IllegalArgumentException.class,\n+          () -> gsonBuilder.registerTypeHierarchyAdapter(type, NULL_TYPE_ADAPTER));\n+\n+      assertThat(e).hasMessageThat().isEqualTo(ERROR_MESSAGE + type);\n+    }\n+    // But registering type hierarchy adapter for Object should be allowed\n+    gsonBuilder.registerTypeHierarchyAdapter(Object.class, NULL_TYPE_ADAPTER);\n+  }\n }\ndiff --git a/gson/src/test/java/com/google/gson/GsonTest.java b/gson/src/test/java/com/google/gson/GsonTest.java\n--- a/gson/src/test/java/com/google/gson/GsonTest.java\n+++ b/gson/src/test/java/com/google/gson/GsonTest.java\n@@ -93,7 +93,7 @@ public void testClonedTypeAdapterFactoryListsAreIndependent() {\n         Collections.<ReflectionAccessFilter>emptyList());\n \n     Gson clone = original.newBuilder()\n-        .registerTypeAdapter(Object.class, new TestTypeAdapter())\n+        .registerTypeAdapter(int.class, new TestTypeAdapter())\n         .create();\n \n     assertThat(clone.factories).hasSize(original.factories.size() + 1);\n",
+  "source_patch_stats": {
+    "source_files": {
+      "gson/src/main/java/com/google/gson/GsonBuilder.java": {
+        "add": 19,
+        "del": 0
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 19,
+    "source_deleted": 0,
+    "all_modified_files": [
+      "UserGuide.md",
+      "gson/src/main/java/com/google/gson/GsonBuilder.java"
+    ]
+  },
+  "f2p": [
+    "com.google.gson.GsonBuilderTest.testRegisterTypeHierarchyAdapterJsonElements",
+    "com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements"
+  ],
+  "p2p": [
+    "com.google.gson.GsonTest.testStrictnessDefault",
+    "com.google.gson.GsonTest.testOverridesDefaultExcluder",
+    "com.google.gson.GsonBuilderTest.testSetLenient",
+    "com.google.gson.GsonTest.testNewJsonReader_Default",
+    "com.google.gson.GsonBuilderTest.testDefaultStrictness",
+    "com.google.gson.GsonTest.testGetAdapter_FutureAdapterConcurrency",
+    "com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForCoreType",
+    "com.google.gson.GsonBuilderTest.testCreatingMoreThanOnce",
+    "com.google.gson.GsonTest.testGetAdapter_Concurrency",
+    "com.google.gson.GsonTest.testNewJsonWriter_Default",
+    "com.google.gson.GsonTest.testGetDelegateAdapter",
+    "com.google.gson.GsonBuilderTest.testModificationAfterCreate",
+    "com.google.gson.GsonBuilderTest.testDisableJdkUnsafe",
+    "com.google.gson.GsonTest.testDefaultGsonNewBuilderModification",
+    "com.google.gson.GsonBuilderTest.testSetStrictness",
+    "com.google.gson.GsonTest.testNewJsonReader_Custom",
+    "com.google.gson.GsonBuilderTest.testSetVersionInvalid",
+    "com.google.gson.GsonTest.testNewJsonWriter_Custom",
+    "com.google.gson.GsonBuilderTest.testTransientFieldExclusion",
+    "com.google.gson.GsonTest.testNewBuilderModification",
+    "com.google.gson.GsonTest.testGetAdapter_Null",
+    "com.google.gson.GsonTest.testClonedTypeAdapterFactoryListsAreIndependent",
+    "com.google.gson.GsonBuilderTest.testExcludeFieldsWithModifiers"
+  ],
+  "verifier": {
+    "executable_kind": "maven",
+    "args": [
+      "-o",
+      "-B",
+      "clean",
+      "test",
+      "-pl",
+      "gson",
+      "-s",
+      "{maven_settings_xml}",
+      "-Dmaven.repo.local={m2_repo}",
+      "-DfailIfNoTests=false",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=GsonTest,GsonBuilderTest"
+    ],
+    "env": {
+      "TZ": "UTC",
+      "JAVA_TOOL_OPTIONS": ""
+    },
+    "timeout_sec": 600,
+    "checks": {
+      "type": "maven_surefire_xml",
+      "report_glob": "gson/target/surefire-reports/TEST-*.xml",
+      "require_returncode": 0,
+      "required_testcases": [
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testRegisterTypeHierarchyAdapterJsonElements",
+          "role": "f2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testRegisterTypeAdapterForObjectAndJsonElements",
+          "role": "f2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testStrictnessDefault",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testOverridesDefaultExcluder",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testSetLenient",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testNewJsonReader_Default",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testDefaultStrictness",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testGetAdapter_FutureAdapterConcurrency",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testRegisterTypeAdapterForCoreType",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testCreatingMoreThanOnce",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testGetAdapter_Concurrency",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testNewJsonWriter_Default",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testGetDelegateAdapter",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testModificationAfterCreate",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testDisableJdkUnsafe",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testDefaultGsonNewBuilderModification",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testSetStrictness",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testNewJsonReader_Custom",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testSetVersionInvalid",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testNewJsonWriter_Custom",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testTransientFieldExclusion",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testNewBuilderModification",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testGetAdapter_Null",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonTest",
+          "name": "testClonedTypeAdapterFactoryListsAreIndependent",
+          "role": "p2p"
+        },
+        {
+          "classname": "com.google.gson.GsonBuilderTest",
+          "name": "testExcludeFieldsWithModifiers",
+          "role": "p2p"
+        }
+      ]
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "jdk11_maven",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "maven_surefire_xml",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

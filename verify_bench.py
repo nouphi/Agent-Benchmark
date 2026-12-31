@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone offline verifier for bench_cases/bench_questions.json (Python stdlib only).
+"""Standalone offline verifier for the bench bank in bench_cases/bank (Python stdlib only).
 
 Main API:
     from verify_bench import verify_task
@@ -16,7 +16,7 @@ Optional keyword arguments on verify_task:
     mode:           "candidate" (default: grade agent workspace), "gold" (preflight
                     embedded gold patch / solution), or "base" (preflight clean base).
 
-Security: task objects from bench_cases/bench_questions.json contain private tests and gold patches.
+Security: task objects from bench_cases/bank contain private tests and gold patches.
 Only task["prompt"] and the prepared workspace may be exposed to an evaluated agent.
 """
 
@@ -35,7 +35,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from bench_config import load_config, local_path, parse_settings
+from bench_config import load_config, load_question_bank, local_path, parse_settings
 from cli_check import check_cli
 from windows_job import job_process
 
@@ -488,7 +488,7 @@ def verify_task(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Offline verifier for bench_cases/bench_questions.json")
+    ap = argparse.ArgumentParser(description="Offline verifier for the bench_cases/bank tree")
     ap.add_argument("--task", required=True, help="Task id, e.g. T11")
     ap.add_argument("--workspace", default="", help="Agent workspace directory (candidate mode)")
     ap.add_argument("--mode", choices=["candidate", "gold", "base"], default="candidate")
@@ -503,7 +503,7 @@ def main() -> int:
     cfg = _load_runtime_config(runtime)
     cfg.setdefault("tmp_root", os.environ.get("BENCH_TMP_ROOT") or str(args.env_root / "tmp"))
 
-    data = json.loads(Path(args.questions).read_text(encoding="utf-8"))
+    data = load_question_bank(args.questions)
     tasks = {t["id"]: t for t in data["tasks"]}
     if args.task not in tasks:
         raise SystemExit(f"Unknown task id {args.task!r}; choose from {sorted(tasks)}")

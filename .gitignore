@@ -37,7 +37,7 @@ analysis_tables.md
 *.json
 *.jsonc
 *.json5
-!/bench_cases/*.json
+!/bench_cases/**/*.json
 .env
 .env.*
 *.env

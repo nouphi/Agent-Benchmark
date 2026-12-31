@@ -1,0 +1,80 @@
+{
+  "id": "T38",
+  "title": "Find a low-turn warehouse route",
+  "title_source": "original",
+  "language": "Python",
+  "category": "CLI",
+  "task_category": "multi_file_implementation",
+  "track": "D",
+  "difficulty_hint": "hard",
+  "evidence_label": "offline_cli",
+  "evidence_labels_all": [
+    "offline_cli"
+  ],
+  "prompt": "Find a low-turn warehouse route\n\nBuild a reliable batch tool for the Windows operations team. Use Python 3.12 stdlib only, offline. Complete the package under pipeline/ (only __init__.py, __main__.py, store.py and domain.py are submitted). Inspect samples/ and run python smoke_check.py. Add your own regression script and exercise all commands from the shell, including replay and a failed update. Keep every write inside the workspace.\n\nImplement python -m pipeline with three commands.\n* build INPUT_DIR STATE reads all *.jsonl files recursively, ignoring other files and blank lines. Accept UTF-8 with optional BOM and LF or CRLF. Each line is one object with exactly key (nonempty string), rev (nonnegative integer, never bool), and payload (one valid domain input as defined below, or null to delete). File and line order have no precedence. For each key retain the highest revision, including tombstones. Identical copies at the same key and revision coalesce. Conflicting copies at ANY shared revision are an error.\n* update INPUT_DIR STATE folds the existing state records into the same rules, starting from an existing valid state. Replays and stale rows are harmless. State is one UTF-8 JSON object with exactly records (all retained input rows sorted by key) and results (object from each live key to its computed domain answer). Key ordering uses Python string order. Write deterministically, so a replay gives identical bytes. Replace STATE atomically only after successful validation. Print nothing on success.\n* diff OLD_STATE NEW_STATE prints a single JSON object with added, removed and changed arrays of sorted live keys. Compare results only, ignoring revisions. For update and diff, reject inconsistent saved state including unsorted or duplicate keys, missing fields or wrong computed results. Do not change either input to diff.\n\nSuccess exits 0. Malformed JSON, invalid row envelopes, conflicts, missing inputs or invalid states exit 2 with a diagnostic on stderr, no stdout and no change to the destination. Domain payloads are guaranteed well formed. Do not create incidental files in input directories. Paths can contain spaces and Unicode.\n\nDomain contract\nPayload is a rectangular array of strings. S is start, G goal, # blocked and . open. Entering a digit costs its value (1..9), any other traversable cell costs 1. No diagonals. Return the minimum-cost route, breaking ties by fewest direction changes then lexicographically smallest move string under D < L < R < U. The first move counts no change. Return {cost, turns, moves} or null if unreachable. Support grids of at least 30 by 30.",
+  "prompt_sha256": "24b4a880a0b6c8977d72cff47c369e1b10c4cf2aa0d79aa6cdb810e8f9d3bed1",
+  "prompt_utf8_bytes": 2619,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": true,
+  "self_contained_note": "Inline package and public smoke test. No external dependencies.",
+  "setup": {
+    "type": "inline_files",
+    "files": {
+      "pipeline/__init__.py": "",
+      "pipeline/__main__.py": "from .store import execute\nimport sys\nexecute(*sys.argv[1:])\n",
+      "pipeline/store.py": "from .domain import solve\n\ndef execute(mode, source, destination):\n    raise NotImplementedError(\"implement batch storage, replay and diff\")\n",
+      "pipeline/domain.py": "def solve(payload):\n    raise NotImplementedError(\"implement the domain contract\")\n",
+      "smoke_check.py": "import json, subprocess, sys, tempfile\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory(dir=\".\") as tmp:\n    state = Path(tmp) / \"sample state.json\"\n    cmd = [sys.executable, \"-m\", \"pipeline\"]\n    subprocess.run(cmd + [\"build\", \"samples\", state], check=True)\n    assert json.loads(state.read_text(encoding=\"utf8\"))[\"results\"][\"sample\"] == json.loads(Path(\"example.json\").read_text(encoding=\"utf8\"))\n    before = state.read_bytes()\n    subprocess.run(cmd + [\"update\", \"samples\", state], check=True)\n    assert state.read_bytes() == before\n    diff = subprocess.check_output(cmd + [\"diff\", state, state])\n    assert json.loads(diff) == dict(added=[], changed=[], removed=[])\n    print(\"smoke OK\")\n",
+      "samples/inbox/events.jsonl": "{\"key\": \"sample\", \"rev\": 1, \"payload\": [\"S9G\", \"...\"]}\n",
+      "example.json": "{\n  \"cost\": 4,\n  \"turns\": 2,\n  \"moves\": \"DRRU\"\n}\n",
+      "README.md": "# Find a low-turn warehouse route\n\nPayload is a rectangular array of strings. S is start, G goal, # blocked and . open. Entering a digit costs its value (1..9), any other traversable cell costs 1. No diagonals. Return the minimum-cost route, breaking ties by fewest direction changes then lexicographically smallest move string under D < L < R < U. The first move counts no change. Return {cost, turns, moves} or null if unreachable. Support grids of at least 30 by 30.\n\nRun python smoke_check.py from the project root.\n"
+    },
+    "file_sha256": {
+      "pipeline/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pipeline/__main__.py": "00afc7ed6849b249a69877d6fef6e2f3e02fe4db12a529274e95cf111880cd6b",
+      "pipeline/store.py": "9834611eb098f95034bfef4803a50f25df06e428160ec7c4b5f4374032854a78",
+      "pipeline/domain.py": "742363a405ca011584f1fb5688d0bab8876de927847ab222209c2c886ad86216",
+      "smoke_check.py": "2404ba769cc922c5e65ba98aa3524c6cb43905551a723cd80a6e3ccd5dc8204b",
+      "samples/inbox/events.jsonl": "83793e3a0e5ed35998d48908493b782ee6599388a84f3ae422db72d0298c5c35",
+      "example.json": "83ffc604db255d49a497c3aafd20cd48fa8be56b5fc455ff8d8dd9de3a1f2baa",
+      "README.md": "1f69318a97059c53100bfd93c4c1a2db69f73694e10b4281c055843e74f89fea"
+    },
+    "requires_external_repo_download_at_build_time": false,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": false
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.12_cli",
+    "python_version": "3.12",
+    "preinstalled_packages": [],
+    "executable_kind": "python_venv",
+    "network_policy": "offline",
+    "required_toolchains": [
+      "CPython 3.12 stdlib"
+    ]
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "smoke_check.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONNOUSERSITE": "1"
+    },
+    "expected_returncode": 0
+  },
+  "provenance": {
+    "dataset": "Original Windows CLI projects",
+    "version": 1
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false
+  }
+}

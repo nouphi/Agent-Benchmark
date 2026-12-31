@@ -1,0 +1,164 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "capacity": 6,
+            "items": {
+              "a": 3,
+              "b": 3,
+              "c": 2,
+              "d": 1
+            },
+            "forbidden": [
+              [
+                "a",
+                "c"
+              ]
+            ]
+          },
+          "answer": {
+            "crates": [
+              [
+                "a",
+                "d"
+              ],
+              [
+                "b",
+                "c"
+              ]
+            ],
+            "unused": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "payload": {
+            "capacity": 2,
+            "items": {
+              "z": 3
+            },
+            "forbidden": []
+          },
+          "answer": null
+        },
+        {
+          "payload": {
+            "capacity": 5,
+            "items": {},
+            "forbidden": []
+          },
+          "answer": {
+            "crates": [],
+            "unused": []
+          }
+        },
+        {
+          "payload": {
+            "capacity": 7,
+            "items": {
+              "a": 2,
+              "b": 2,
+              "c": 2,
+              "d": 2,
+              "e": 2,
+              "f": 2,
+              "g": 2,
+              "h": 2,
+              "i": 2
+            },
+            "forbidden": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "b",
+                "c"
+              ],
+              [
+                "a",
+                "c"
+              ]
+            ]
+          },
+          "answer": {
+            "crates": [
+              [
+                "a",
+                "d",
+                "e"
+              ],
+              [
+                "b",
+                "f",
+                "g"
+              ],
+              [
+                "c",
+                "h",
+                "i"
+              ]
+            ],
+            "unused": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "payload": {
+            "capacity": 10,
+            "items": {
+              "a": 8,
+              "b": 5,
+              "c": 4,
+              "d": 2,
+              "e": 1
+            },
+            "forbidden": []
+          },
+          "answer": {
+            "crates": [
+              [
+                "a",
+                "d"
+              ],
+              [
+                "b",
+                "c",
+                "e"
+              ]
+            ],
+            "unused": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

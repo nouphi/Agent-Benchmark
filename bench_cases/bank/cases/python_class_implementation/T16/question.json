@@ -1,0 +1,92 @@
+{
+  "id": "T16",
+  "title": "Statistics3 class (ClassEval_81)",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_class_implementation",
+  "track": "B_classeval_class",
+  "task_category": null,
+  "difficulty_hint": "class implementation: 7 methods, ~66 reference LOC, 36 hidden unit tests",
+  "evidence_label": "CE-REF",
+  "evidence_labels_all": [
+    "CE-REF"
+  ],
+  "prompt": "Implement the Python class `Statistics3` in the file `solution.py` in your workspace. `solution.py` already contains the required imports, class skeleton, method signatures, and docstrings. Complete the method bodies so the class satisfies the full specification below.\n\n### Class specification and skeleton\n\n```python\nimport math\n\n\nimport math\n\nclass Statistics3:\n    \"\"\"\n    This is a class that implements methods for calculating indicators such as median, mode, correlation matrix, and Z-score in statistics.\n    \"\"\"\n\n    @staticmethod\n    def median(data):\n        \"\"\"\n        calculates the median of the given list.\n        :param data: the given list, list.\n        :return: the median of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.median([1, 2, 3, 4])\n        2.5\n\n        \"\"\"\n\n    @staticmethod\n    def mode(data):\n        \"\"\"\n        calculates the mode of the given list.\n        :param data: the given list, list.\n        :return: the mode of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mode([1, 2, 3, 3])\n        [3]\n\n        \"\"\"\n\n    @staticmethod\n    def correlation(x, y):\n        \"\"\"\n        calculates the correlation of the given list.\n        :param x: the given list, list.\n        :param y: the given list, list.\n        :return: the correlation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation([1, 2, 3], [4, 5, 6])\n        1.0\n\n        \"\"\"\n\n    @staticmethod\n    def mean(data):\n        \"\"\"\n        calculates the mean of the given list.\n        :param data: the given list, list.\n        :return: the mean of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mean([1, 2, 3])\n        2.0\n\n        \"\"\"\n\n    @staticmethod\n    def correlation_matrix(data):\n        \"\"\"\n        calculates the correlation matrix of the given list.\n        :param data: the given list, list.\n        :return: the correlation matrix of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n        [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n        \"\"\"\n\n    @staticmethod\n    def standard_deviation(data):\n        \"\"\"\n        calculates the standard deviation of the given list.\n        :param data: the given list, list.\n        :return: the standard deviation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.standard_deviation([1, 2, 3])\n        1.0\n\n        \"\"\"\n\n    @staticmethod\n    def z_score(data):\n        \"\"\"\n        calculates the z-score of the given list.\n        :param data: the given list, list.\n        :return: the z-score of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.z_score([1, 2, 3, 4])\n        [-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]\n\n        \"\"\"\n```\n\nAdditional explicit contract rules:\n- All seven methods are `@staticmethod`s and use only the standard library (`math` is already imported in the skeleton).\n- `median(data)` returns the median of a non-empty numeric list (`2.5` for `[1,2,3,4]`, `3` for `[1,2,3,4,5]`).\n- `mode(data)` returns a list of all values tied for maximum frequency, sorted in ascending numeric order (e.g. `[1,2,3,3,4,4]` -> `[3, 4]`, `[1,2,3,3,4,4,5,5]` -> `[3, 4, 5]`).\n- `mean(data)` returns `sum(data)/len(data)` as a float for non-empty input and returns `None` for an empty list (`mean([]) is None`).\n- `correlation(x, y)` computes the Pearson product-moment correlation coefficient between equal-length sequences `x` and `y`; if either sequence has zero variance (standard deviation 0, e.g. `[1, 1, 1]`), return `None` instead of dividing by zero (`correlation([1,2,3],[4,5,6]) == 1.0`).\n- `correlation_matrix(data)` treats each inner list in `data` as one observation row and computes correlations between **columns** (variables): let `m = len(data[0])`; the result is an `m` by `m` nested list `out` where `out[i][j] = correlation([row[i] for row in data], [row[j] for row in data])`. Thus `correlation_matrix([[1,2,3]])` is a `3x3` matrix of `None` (`[[None, None, None], [None, None, None], [None, None, None]]`), while `correlation_matrix([[1,2,3],[4,5,6]])` is a `3x3` matrix of `1.0` (`[[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]`).\n- `standard_deviation(data)` returns the **sample** standard deviation (denominator `n - 1`): `standard_deviation([1,2,3]) == 1.0`, `standard_deviation([1,1]) == 0.0`, and `standard_deviation([1,1,2,1,4]) == 1.3038404810405297` (within normal floating-point precision; exact computation with `math.sqrt` gives this value).\n- `z_score(data)` returns `[ (v - mean(data)) / standard_deviation(data) for v in data ]` using the sample standard deviation above, **or returns `None`** when `len(data) < 2` or when the standard deviation is 0 (e.g. `z_score([1]) is None`, `z_score([1,1,1,1]) is None`). Reference float example: `z_score([1,2,3,4])` is approximately `[-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]`.\n\nA public smoke test script `smoke_check.py` is provided in the workspace. Run it with `python smoke_check.py` (it must exit with code 0 and print nothing on success). Grading runs a separate, larger private `unittest` suite against `solution.py` only.\n\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "bd66b5b086eed70ff23e228481e464da27724b8aaf89b74445e58e42cc9acf40",
+  "prompt_utf8_bytes": 6257,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": true,
+  "self_contained_note": "All initial workspace files are inline in setup.files; only a Python interpreter is needed.",
+  "setup": {
+    "type": "inline_files",
+    "files": {
+      "solution.py": "import math\n\n\nimport math\n\nclass Statistics3:\n    \"\"\"\n    This is a class that implements methods for calculating indicators such as median, mode, correlation matrix, and Z-score in statistics.\n    \"\"\"\n\n    @staticmethod\n    def median(data):\n        \"\"\"\n        calculates the median of the given list.\n        :param data: the given list, list.\n        :return: the median of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.median([1, 2, 3, 4])\n        2.5\n\n        \"\"\"\n\n    @staticmethod\n    def mode(data):\n        \"\"\"\n        calculates the mode of the given list.\n        :param data: the given list, list.\n        :return: the mode of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mode([1, 2, 3, 3])\n        [3]\n\n        \"\"\"\n\n    @staticmethod\n    def correlation(x, y):\n        \"\"\"\n        calculates the correlation of the given list.\n        :param x: the given list, list.\n        :param y: the given list, list.\n        :return: the correlation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation([1, 2, 3], [4, 5, 6])\n        1.0\n\n        \"\"\"\n\n    @staticmethod\n    def mean(data):\n        \"\"\"\n        calculates the mean of the given list.\n        :param data: the given list, list.\n        :return: the mean of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.mean([1, 2, 3])\n        2.0\n\n        \"\"\"\n\n    @staticmethod\n    def correlation_matrix(data):\n        \"\"\"\n        calculates the correlation matrix of the given list.\n        :param data: the given list, list.\n        :return: the correlation matrix of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.correlation_matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\n        [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\n\n        \"\"\"\n\n    @staticmethod\n    def standard_deviation(data):\n        \"\"\"\n        calculates the standard deviation of the given list.\n        :param data: the given list, list.\n        :return: the standard deviation of the given list, float.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.standard_deviation([1, 2, 3])\n        1.0\n\n        \"\"\"\n\n    @staticmethod\n    def z_score(data):\n        \"\"\"\n        calculates the z-score of the given list.\n        :param data: the given list, list.\n        :return: the z-score of the given list, list.\n        >>> statistics3 = Statistics3()\n        >>> statistics3.z_score([1, 2, 3, 4])\n        [-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]\n\n        \"\"\"\n\n",
+      "smoke_check.py": "from solution import *\ns = Statistics3()\nassert s.median([1, 2, 3, 4]) == 2.5\nassert s.mode([1, 2, 3, 3, 4, 4]) == [3, 4]\nassert s.mean([1, 2, 3]) == 2.0 and s.mean([]) is None\nassert s.correlation([1, 2, 3], [4, 5, 6]) == 1.0 and s.correlation([1, 1, 1], [2, 2, 2]) is None\nassert s.correlation_matrix([[1, 2, 3]]) == [[None, None, None], [None, None, None], [None, None, None]]\nassert s.correlation_matrix([[1, 2, 3], [4, 5, 6]]) == [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]\nassert abs(s.standard_deviation([1, 1, 2, 1, 4]) - 1.3038404810405297) < 1e-12\nassert s.standard_deviation([1, 1]) == 0.0\nassert s.z_score([1]) is None and s.z_score([1, 1, 1, 1]) is None\nassert abs(s.z_score([1, 2, 3, 4])[0] - (-1.161895003862225)) < 1e-12\n"
+    },
+    "file_sha256": {
+      "solution.py": "829bd919698bfd8010e29ef6d6eb993b306fbb5c9ec891556b4b450f4a27d499",
+      "smoke_check.py": "1fe8f6b415ac8d000b4077a015b039d897ea4e24b0adb69935d94382876e7f6e"
+    },
+    "template": {
+      "kind": "class_skeleton_only",
+      "repo_url": "https://github.com/ClassEval-100/ClassEval",
+      "class_eval_task_index": 81
+    },
+    "repo_url": "https://github.com/ClassEval-100/ClassEval",
+    "base_commit": null,
+    "requires_external_repo_download_at_build_time": false,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": false,
+    "notes": [
+      "Workspace is fully specified by setup.files (solution.py public skeleton and smoke_check.py); write these files verbatim into a fresh workspace directory.",
+      "template.repo_url for ClassEval is provenance metadata only; downloading ClassEval is NOT required.",
+      "Allowed grading collection is verification.allowed_source (only solution.py); agent edits to smoke_check.py or extra files are ignored by the verifier."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.12_classeval",
+    "python_version": "3.12",
+    "preinstalled_packages": [],
+    "notes": "Standard library only. Verified on CPython 3.12.12. Runs on CPython 3.9+ as well after preflight.",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.12 stdlib (python3.12_classeval)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "smoke_check.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONNOUSERSITE": "1"
+    },
+    "expected_returncode": 0
+  },
+  "provenance": {
+    "provenance_id": "ClassEval_81",
+    "provenance_dataset": "ClassEval",
+    "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+    "public_manifest_mapping_id": "ClassEval_81",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": null,
+    "reference_metrics": {
+      "methods": 7,
+      "reference_loc": 66,
+      "official_test_count": 36
+    }
+  }
+}

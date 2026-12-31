@@ -1,0 +1,183 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "balances": {
+              "a": 9,
+              "b": 0
+            },
+            "operations": [
+              [
+                "begin"
+              ],
+              [
+                "move",
+                "a",
+                "b",
+                4
+              ],
+              [
+                "begin"
+              ],
+              [
+                "move",
+                "b",
+                "a",
+                8
+              ],
+              [
+                "commit"
+              ],
+              [
+                "commit"
+              ]
+            ]
+          },
+          "answer": {
+            "balances": {
+              "a": 5,
+              "b": 4
+            },
+            "rejected": [
+              3
+            ],
+            "rolledBack": [
+              2
+            ]
+          }
+        },
+        {
+          "payload": {
+            "balances": {
+              "a": 4,
+              "b": 1
+            },
+            "operations": [
+              [
+                "move",
+                "a",
+                "c",
+                1
+              ],
+              [
+                "begin"
+              ],
+              [
+                "begin"
+              ],
+              [
+                "move",
+                "b",
+                "a",
+                1
+              ]
+            ]
+          },
+          "answer": {
+            "balances": {
+              "a": 4,
+              "b": 1
+            },
+            "rejected": [
+              0
+            ],
+            "rolledBack": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "payload": {
+            "balances": {},
+            "operations": []
+          },
+          "answer": {
+            "balances": {},
+            "rejected": [],
+            "rolledBack": []
+          }
+        },
+        {
+          "payload": {
+            "balances": {
+              "a": 3,
+              "b": 2
+            },
+            "operations": [
+              [
+                "begin"
+              ],
+              [
+                "move",
+                "a",
+                "b",
+                5
+              ],
+              [
+                "move",
+                "a",
+                "b",
+                3
+              ],
+              [
+                "begin"
+              ],
+              [
+                "move",
+                "b",
+                "a",
+                5
+              ],
+              [
+                "commit"
+              ],
+              [
+                "commit"
+              ],
+              [
+                "begin"
+              ],
+              [
+                "abort"
+              ]
+            ]
+          },
+          "answer": {
+            "balances": {
+              "a": 3,
+              "b": 2
+            },
+            "rejected": [
+              1
+            ],
+            "rolledBack": [
+              0,
+              7
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

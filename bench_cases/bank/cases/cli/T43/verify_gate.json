@@ -1,0 +1,248 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "candidates": [
+              "a",
+              "b",
+              "c"
+            ],
+            "ballots": [
+              [
+                3,
+                [
+                  "a"
+                ]
+              ],
+              [
+                2,
+                [
+                  "b"
+                ]
+              ],
+              [
+                2,
+                [
+                  "c",
+                  "b"
+                ]
+              ]
+            ]
+          },
+          "answer": {
+            "winner": "b",
+            "rounds": [
+              {
+                "counts": {
+                  "a": 3,
+                  "c": 2,
+                  "b": 2
+                },
+                "exhausted": 0,
+                "eliminated": "c"
+              },
+              {
+                "counts": {
+                  "a": 3,
+                  "b": 4
+                },
+                "exhausted": 0,
+                "eliminated": null
+              }
+            ]
+          }
+        },
+        {
+          "payload": {
+            "candidates": [
+              "z",
+              "x"
+            ],
+            "ballots": [
+              [
+                9,
+                []
+              ],
+              [
+                2,
+                [
+                  "t"
+                ]
+              ]
+            ]
+          },
+          "answer": {
+            "winner": null,
+            "rounds": [
+              {
+                "counts": {
+                  "x": 0,
+                  "z": 0
+                },
+                "exhausted": 11,
+                "eliminated": null
+              }
+            ]
+          }
+        },
+        {
+          "payload": {
+            "candidates": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "ballots": [
+              [
+                2,
+                [
+                  "d",
+                  "a"
+                ]
+              ],
+              [
+                3,
+                [
+                  "b"
+                ]
+              ],
+              [
+                5,
+                [
+                  "c"
+                ]
+              ],
+              [
+                1,
+                [
+                  "a",
+                  "d"
+                ]
+              ]
+            ]
+          },
+          "answer": {
+            "winner": "c",
+            "rounds": [
+              {
+                "counts": {
+                  "a": 1,
+                  "c": 5,
+                  "d": 2,
+                  "b": 3
+                },
+                "exhausted": 0,
+                "eliminated": "a"
+              },
+              {
+                "counts": {
+                  "c": 5,
+                  "d": 3,
+                  "b": 3
+                },
+                "exhausted": 0,
+                "eliminated": "d"
+              },
+              {
+                "counts": {
+                  "c": 5,
+                  "b": 3
+                },
+                "exhausted": 3,
+                "eliminated": null
+              }
+            ]
+          }
+        },
+        {
+          "payload": {
+            "candidates": [
+              "a",
+              "b",
+              "c"
+            ],
+            "ballots": [
+              [
+                4,
+                [
+                  "b"
+                ]
+              ],
+              [
+                2,
+                [
+                  "c",
+                  "x",
+                  "c",
+                  "a"
+                ]
+              ],
+              [
+                2,
+                [
+                  "a"
+                ]
+              ],
+              [
+                2,
+                [
+                  "z"
+                ]
+              ]
+            ]
+          },
+          "answer": {
+            "winner": "b",
+            "rounds": [
+              {
+                "counts": {
+                  "a": 2,
+                  "c": 2,
+                  "b": 4
+                },
+                "exhausted": 2,
+                "eliminated": "c"
+              },
+              {
+                "counts": {
+                  "a": 4,
+                  "b": 4
+                },
+                "exhausted": 2,
+                "eliminated": "a"
+              },
+              {
+                "counts": {
+                  "b": 4
+                },
+                "exhausted": 6,
+                "eliminated": null
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

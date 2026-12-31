@@ -1,0 +1,132 @@
+{
+  "provenance_id": "iamkun__dayjs-556",
+  "provenance_dataset": "Multi-SWE-bench (also in Multi-SWE-bench-flash 300)",
+  "provenance_url": "https://github.com/multi-swe-bench/multi-swe-bench",
+  "repo_url": "https://github.com/iamkun/dayjs",
+  "base_commit": "566873acbdb562ff6354d255579eb323777d86f2",
+  "evidence": {
+    "labels": [
+      "HV-S"
+    ],
+    "kind": "human_verified_small_spec_augmented",
+    "detail": "Multi-SWE-bench human-verified task (difficulty label: 15mins - 1h); hints available in full split: False. Multi-SWE f2p_tests/p2p_tests keys are test FILE paths."
+  },
+  "task_category": "Bug Fix",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "src/"
+    ],
+    "forbidden_dir_names": [
+      "test",
+      "node_modules"
+    ]
+  },
+  "test_patch": "diff --git a/test/plugin/advancedFormat.test.js b/test/plugin/advancedFormat.test.js\nindex 74de4eb9b..e3ccaddcf 100644\n--- a/test/plugin/advancedFormat.test.js\n+++ b/test/plugin/advancedFormat.test.js\n@@ -82,3 +82,14 @@ it('Format Week Year gggg', () => {\n   const d = '2018-12-31'\n   expect(dayjs(d).format('gggg')).toBe(moment(d).format('gggg'))\n })\n+\n+it('Skips format strings inside brackets', () => {\n+  expect(dayjs().format('[Q]')).toBe('Q')\n+  expect(dayjs().format('[Do]')).toBe('Do')\n+  expect(dayjs().format('[gggg]')).toBe('gggg')\n+  expect(dayjs().format('[wo]')).toBe('wo')\n+  expect(dayjs().format('[k]')).toBe('k')\n+  expect(dayjs().format('[kk]')).toBe('kk')\n+  expect(dayjs().format('[X]')).toBe('X')\n+  expect(dayjs().format('[x]')).toBe('x')\n+})\ndiff --git a/test/plugin/buddhistEra.test.js b/test/plugin/buddhistEra.test.js\nindex 2482702f8..626df54ce 100644\n--- a/test/plugin/buddhistEra.test.js\n+++ b/test/plugin/buddhistEra.test.js\n@@ -31,3 +31,8 @@ it('Format Buddhist Era 4 digit with other format', () => {\n   const momentDate = today.format(format).replace('BBBB', today.year() + 543)\n   expect(dayjs().format(format)).toBe(momentDate)\n })\n+\n+it('Skips format strings inside brackets', () => {\n+  expect(dayjs().format('[BBBB]')).toBe('BBBB')\n+  expect(dayjs().format('[BB]')).toBe('BB')\n+})\n",
+  "source_patch_stats": {
+    "source_files": {
+      "src/plugin/advancedFormat/index.js": {
+        "add": 4,
+        "del": 2
+      },
+      "src/plugin/buddhistEra/index.js": {
+        "add": 2,
+        "del": 2
+      }
+    },
+    "source_file_count": 2,
+    "source_added": 6,
+    "source_deleted": 4,
+    "all_modified_files": [
+      "src/plugin/advancedFormat/index.js",
+      "src/plugin/buddhistEra/index.js"
+    ]
+  },
+  "f2p": [
+    "test/plugin/advancedFormat.test.js",
+    "test/plugin/buddhistEra.test.js"
+  ],
+  "p2p": [
+    "test/comparison.test.js",
+    "test/constructor.test.js",
+    "test/get-set.test.js",
+    "test/locale.test.js",
+    "test/locale/keys.test.js",
+    "test/manipulate.test.js",
+    "test/parse.test.js",
+    "test/plugin.test.js",
+    "test/plugin/badMutable.test.js",
+    "test/plugin/calendar.test.js",
+    "test/plugin/customParseFormat.test.js",
+    "test/plugin/dayOfYear.test.js",
+    "test/plugin/declarations.test.js",
+    "test/plugin/isBetween.test.js",
+    "test/plugin/isLeapYear.test.js",
+    "test/plugin/isMoment.test.js",
+    "test/plugin/isSameOrAfter.test.js",
+    "test/plugin/isSameOrBefore.test.js",
+    "test/plugin/isoWeeksInYear.test.js",
+    "test/plugin/localeData.test.js",
+    "test/plugin/localizableFormat.test.js",
+    "test/plugin/minMax.test.js",
+    "test/plugin/quarterOfYear.test.js",
+    "test/plugin/relativeTime.test.js",
+    "test/plugin/toArray.test.js",
+    "test/plugin/toObject.test.js",
+    "test/plugin/utc.test.js",
+    "test/plugin/weekOfYear.test.js",
+    "test/plugin/weekYear.test.js",
+    "test/query.test.js",
+    "test/timezone.test.js",
+    "test/timezone.test.js:Add Time days (DST)",
+    "test/timezone.test.js:Diff (DST)",
+    "test/timezone.test.js:Utc Offset",
+    "test/utils.test.js"
+  ],
+  "verifier": {
+    "executable_kind": "node",
+    "args": [
+      "node_modules/jest/bin/jest.js",
+      "--ci",
+      "--runInBand",
+      "--coverage=false",
+      "--cacheDirectory={tmp_dir}/jest-cache",
+      "--json",
+      "--outputFile={tmp_dir}/jest-results.json",
+      "test/plugin/advancedFormat.test.js",
+      "test/plugin/buddhistEra.test.js"
+    ],
+    "env": {
+      "CI": "",
+      "TZ": "UTC"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "jest_json",
+      "json_report": "{tmp_dir}/jest-results.json",
+      "require_returncode": 0,
+      "require_num_failed_tests": 0,
+      "expected_passed_assertions": [
+        {
+          "file_suffix": "test/plugin/advancedFormat.test.js",
+          "full_name": "Skips format strings inside brackets"
+        },
+        {
+          "file_suffix": "test/plugin/buddhistEra.test.js",
+          "full_name": "Skips format strings inside brackets"
+        }
+      ]
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "node20_jest",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "jest_json",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "changes": [
+              [
+                "x",
+                1,
+                3,
+                4
+              ],
+              [
+                "x",
+                1,
+                5,
+                6
+              ],
+              [
+                "x",
+                2,
+                6,
+                null
+              ]
+            ],
+            "sales": [
+              [
+                "x",
+                1,
+                2,
+                3
+              ],
+              [
+                "x",
+                2,
+                4,
+                2
+              ],
+              [
+                "x",
+                2,
+                7,
+                2
+              ]
+            ]
+          },
+          "answer": {
+            "charges": [
+              null,
+              8,
+              null
+            ],
+            "unpriced": [
+              0,
+              2
+            ],
+            "totals": {
+              "x": 8
+            }
+          }
+        },
+        {
+          "payload": {
+            "changes": [
+              [
+                "a",
+                3,
+                1,
+                0
+              ],
+              [
+                "b",
+                2,
+                2,
+                13
+              ]
+            ],
+            "sales": [
+              [
+                "a",
+                3,
+                1,
+                8
+              ],
+              [
+                "b",
+                4,
+                3,
+                -2
+              ]
+            ]
+          },
+          "answer": {
+            "charges": [
+              0,
+              -26
+            ],
+            "unpriced": [],
+            "totals": {
+              "a": 0,
+              "b": -26
+            }
+          }
+        },
+        {
+          "payload": {
+            "changes": [],
+            "sales": []
+          },
+          "answer": {
+            "charges": [],
+            "unpriced": [],
+            "totals": {}
+          }
+        },
+        {
+          "payload": {
+            "changes": [
+              [
+                "a",
+                5,
+                5,
+                5
+              ],
+              [
+                "a",
+                4,
+                6,
+                4
+              ],
+              [
+                "a",
+                5,
+                5,
+                9
+              ]
+            ],
+            "sales": [
+              [
+                "a",
+                5,
+                6,
+                2
+              ],
+              [
+                "a",
+                4,
+                8,
+                3
+              ],
+              [
+                "b",
+                1,
+                1,
+                0
+              ]
+            ]
+          },
+          "answer": {
+            "charges": [
+              18,
+              12,
+              null
+            ],
+            "unpriced": [
+              2
+            ],
+            "totals": {
+              "a": 30
+            }
+          }
+        }
+      ]
+    }
+  }
+}

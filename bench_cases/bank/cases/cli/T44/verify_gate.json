@@ -1,0 +1,199 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "global": [
+              5,
+              1
+            ],
+            "local": [
+              3,
+              1
+            ],
+            "requests": [
+              [
+                2,
+                "x",
+                3
+              ],
+              [
+                0,
+                "x",
+                3
+              ],
+              [
+                0,
+                "y",
+                2
+              ],
+              [
+                2,
+                "y",
+                2
+              ]
+            ]
+          },
+          "answer": {
+            "decisions": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "globalLeft": 0,
+            "tenantLeft": {
+              "x": 2,
+              "y": 1
+            }
+          }
+        },
+        {
+          "payload": {
+            "global": [
+              10,
+              3
+            ],
+            "local": [
+              4,
+              2
+            ],
+            "requests": [
+              [
+                1,
+                "a",
+                6
+              ],
+              [
+                2,
+                "b",
+                4
+              ],
+              [
+                2,
+                "b",
+                3
+              ],
+              [
+                7,
+                "c",
+                1
+              ]
+            ]
+          },
+          "answer": {
+            "decisions": [
+              -1,
+              0,
+              2,
+              0
+            ],
+            "globalLeft": 9,
+            "tenantLeft": {
+              "a": 4,
+              "b": 4,
+              "c": 3
+            }
+          }
+        },
+        {
+          "payload": {
+            "global": [
+              5,
+              1
+            ],
+            "local": [
+              3,
+              1
+            ],
+            "requests": []
+          },
+          "answer": {
+            "decisions": [],
+            "globalLeft": 5,
+            "tenantLeft": {}
+          }
+        },
+        {
+          "payload": {
+            "global": [
+              12,
+              2
+            ],
+            "local": [
+              7,
+              1
+            ],
+            "requests": [
+              [
+                0,
+                "z",
+                7
+              ],
+              [
+                0,
+                "y",
+                5
+              ],
+              [
+                0,
+                "w",
+                6
+              ],
+              [
+                1,
+                "z",
+                6
+              ],
+              [
+                3,
+                "w",
+                5
+              ],
+              [
+                10000000000,
+                "z",
+                2
+              ]
+            ]
+          },
+          "answer": {
+            "decisions": [
+              0,
+              0,
+              3,
+              5,
+              0,
+              0
+            ],
+            "globalLeft": 10,
+            "tenantLeft": {
+              "z": 5,
+              "y": 7,
+              "w": 7
+            }
+          }
+        }
+      ]
+    }
+  }
+}

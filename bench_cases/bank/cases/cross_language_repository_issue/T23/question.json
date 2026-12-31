@@ -1,0 +1,107 @@
+{
+  "id": "T23",
+  "title": "Gson JsonPrimitive BigInteger integer equality",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Java",
+  "category": "cross_language_repository_issue",
+  "track": "C_cross_language_repo",
+  "task_category": "Bug Fix",
+  "difficulty_hint": "small real-repo fix (see curated prompt for complete contract)",
+  "evidence_label": "F3",
+  "evidence_labels_all": [
+    "F3"
+  ],
+  "prompt": "In this JSON library, `JsonPrimitive.equals(Object)` compares integral values using `getAsNumber().longValue()`. This truncates arbitrary-precision `BigInteger` values to their low 64 bits, so unequal large integers with the same low 64 bits are considered equal (for example `23648748948963264236478263434` and `808933803388026932016705674` both have low 64-bit value `6484271001536295050`).\n\nRequired behavior:\n- Two integral `JsonPrimitive` instances must compare equal only when their exact mathematical integer values are equal:\n  - When either underlying value is a `BigInteger`, compare exact integer values (e.g. via an exact `BigInteger` representation of both operands, converting non-`BigInteger` integral values exactly). For example `new JsonPrimitive(5L).equals(new JsonPrimitive(new BigInteger(\"18446744073709551621\")))` must be `false` (`2^64 + 5` != `5`).\n  - `new JsonPrimitive(new BigInteger(\"23648748948963264236478263434\")).equals(new JsonPrimitive(new BigInteger(\"808933803388026932016705674\")))` must be `false`.\n- Equal values across integral types must still compare equal AND keep consistent hash codes: `new JsonPrimitive(10L)` and `new JsonPrimitive(new BigInteger(\"10\"))` are equal and have equal `hashCode()`.\n- Non-integral numeric comparison behavior (float/double/BigDecimal equality across types) and `equals` across non-number primitives must remain unchanged.\n- `getAsBigInteger()` should also handle integral numbers cleanly (including values supplied as non-`BigInteger` integral number types without losing precision).\n\nAllowed edits: Java source files under `gson/src/main/` only. Do not modify files under `gson/src/test/`, any `pom.xml`, or other build/config files.\n\nVisible regression check (JDK 11 and pre-populated offline Maven repository are provided; note that one legacy test method in this checkout's `JsonPrimitiveTest` still asserts the old buggy `5L == 2^64+5` equality and is superseded by the contract above, so the visible check runs the stable `testLongEqualsBigInteger` method):\n`mvn -o -B test -pl gson -Dtest=JsonPrimitiveTest#testLongEqualsBigInteger`\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "38dc07e56d1c65dc525260dfcf3aec69cd979a038f3b4934543f7040114071be",
+  "prompt_utf8_bytes": 2969,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": false,
+  "self_contained_note": "NOT self-contained in JSON: requires external repository checkout at base_commit plus preinstalled dependencies/node_modules/offline Maven repo prepared into a clean template.",
+  "setup": {
+    "type": "repo_template",
+    "files": {},
+    "file_sha256": {},
+    "template": {
+      "repo_url": "https://github.com/google/gson",
+      "base_commit": "9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5"
+    },
+    "repo_url": "https://github.com/google/gson",
+    "base_commit": "9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5",
+    "requires_external_repo_download_at_build_time": true,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": true,
+    "notes": [
+      "Build phase is the ONLY phase allowed network access: fetch repo_url and checkout exact 40-char base_commit with core.autocrlf=false (LF line endings).",
+      "Export a clean source snapshot without .git (or squash to one root commit with no remotes/tags/branches/reflogs) into a read-only clean template directory named by task id.",
+      "Never run editable pip install pointing into a copied run workspace; use shared dependency-only virtualenvs and point PYTHONPATH (or workspace cwd for SymPy bin/test) at each run copy.",
+      "Warm dependency caches in a scratch build copy (Python wheelhouse + shared venv, Maven local repository via gold test run, or npm ci/node_modules from lockfile), then discard all compiled gold artifacts, .pyc, and Maven target/ from the frozen base template.",
+      "Before agent runs: copy clean template into a fresh isolated agent workspace, put runtime binaries/venv Scripts (or bin) and JDK bin on PATH in the child env only, and expose ONLY prompt + workspace to the agent.",
+      "For verification: verify_task copies the pristine clean template again into a separate temp verifier directory and copies ONLY candidate files matching verification.allowed_source.",
+      "Prompt states that the workspace is already prepared with runtime and dependencies; the runner MUST prepare that workspace from the prebuilt template before starting the agent. setup.files is empty because base source is not embedded in JSON."
+    ]
+  },
+  "environment": {
+    "language": "Java",
+    "runtime_family": "jdk11_maven",
+    "jdk": "Temurin or Amazon Corretto JDK 11",
+    "maven": "Apache Maven 3.9.x",
+    "notes": "Offline Maven (-o) with benchmark-owned settings.xml (-s) and pre-populated local repository (-Dmaven.repo.local). Standard mvn/mvn.cmd, never mvnd or update-alternatives.",
+    "base_commit_full": "9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5",
+    "repo_url": "https://github.com/google/gson",
+    "executable_kind": "maven",
+    "required_toolchains": [
+      "JDK 11 (Temurin or Corretto)",
+      "Apache Maven 3.9.x (mvn/mvn.cmd, not mvnd)",
+      "git CLI (verifier patch apply only)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "maven",
+    "args": [
+      "-o",
+      "-B",
+      "test",
+      "-pl",
+      "gson",
+      "-Dtest=JsonPrimitiveTest#testLongEqualsBigInteger"
+    ],
+    "cwd": ".",
+    "env": {
+      "TZ": "UTC"
+    },
+    "maven_extra_note": "On Windows invoke mvn.cmd via cmd.exe /c or subprocess argv list; add -s <maven_settings_xml> -Dmaven.repo.local=<m2_repo> exactly as verifier does."
+  },
+  "provenance": {
+    "provenance_id": "google__gson-2311",
+    "provenance_dataset": "SWE-bench Multilingual",
+    "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Multilingual",
+    "public_manifest_mapping_id": "google__gson-2311",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": {
+      "source_files": {
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java": {
+          "add": 8,
+          "del": 3
+        }
+      },
+      "source_file_count": 1,
+      "source_added": 8,
+      "source_deleted": 3,
+      "all_modified_files": [
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java"
+      ]
+    },
+    "reference_metrics": null
+  }
+}

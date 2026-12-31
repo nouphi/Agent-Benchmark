@@ -1,0 +1,213 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "nodes": [
+              "a",
+              "b",
+              "c"
+            ],
+            "events": [
+              [
+                "+",
+                "a",
+                "b"
+              ],
+              [
+                "+",
+                "b",
+                "a"
+              ],
+              [
+                "-",
+                "b",
+                "a"
+              ],
+              [
+                "?",
+                "a",
+                "b"
+              ],
+              [
+                "-",
+                "a",
+                "b"
+              ],
+              [
+                "?",
+                "b",
+                "a"
+              ]
+            ]
+          },
+          "answer": {
+            "routes": [
+              [
+                "a",
+                "b"
+              ],
+              null
+            ],
+            "ignored": [],
+            "components": [
+              [
+                "a"
+              ],
+              [
+                "b"
+              ],
+              [
+                "c"
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "nodes": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "events": [
+              [
+                "+",
+                "a",
+                "c"
+              ],
+              [
+                "+",
+                "c",
+                "d"
+              ],
+              [
+                "+",
+                "a",
+                "b"
+              ],
+              [
+                "+",
+                "b",
+                "d"
+              ],
+              [
+                "?",
+                "a",
+                "d"
+              ],
+              [
+                "-",
+                "b",
+                "d"
+              ],
+              [
+                "?",
+                "a",
+                "d"
+              ],
+              [
+                "-",
+                "b",
+                "d"
+              ]
+            ]
+          },
+          "answer": {
+            "routes": [
+              [
+                "a",
+                "b",
+                "d"
+              ],
+              [
+                "a",
+                "c",
+                "d"
+              ]
+            ],
+            "ignored": [
+              7
+            ],
+            "components": [
+              [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "nodes": [
+              "z"
+            ],
+            "events": [
+              [
+                "?",
+                "z",
+                "z"
+              ],
+              [
+                "+",
+                "z",
+                "z"
+              ],
+              [
+                "-",
+                "z",
+                "z"
+              ]
+            ]
+          },
+          "answer": {
+            "routes": [
+              [
+                "z"
+              ]
+            ],
+            "ignored": [],
+            "components": [
+              [
+                "z"
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "nodes": [],
+            "events": []
+          },
+          "answer": {
+            "routes": [],
+            "ignored": [],
+            "components": []
+          }
+        }
+      ]
+    }
+  }
+}

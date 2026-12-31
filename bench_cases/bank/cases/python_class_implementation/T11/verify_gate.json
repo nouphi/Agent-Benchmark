@@ -1,0 +1,67 @@
+{
+  "provenance_id": "ClassEval_39",
+  "provenance_dataset": "ClassEval",
+  "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+  "class_name": "ExpressionCalculator",
+  "base_commit": null,
+  "evidence": {
+    "labels": [
+      "CE-REF"
+    ],
+    "kind": "reference_verified_locally",
+    "detail": "Canonical solution passed all 37 official unit tests locally under CPython 3.12.12 via separate solution module import."
+  },
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "solution.py"
+    ]
+  },
+  "official_test_code": "import unittest\n\n\nclass ExpressionCalculatorTestCalculate(unittest.TestCase):\n    def setUp(self):\n        self.expression_calculator = ExpressionCalculator()\n\n    def test_calculate_1(self):\n        result = self.expression_calculator.calculate(\"2 + 3 * 4\")\n        self.assertEqual(result, 14.0)\n\n    def test_calculate_2(self):\n        result = self.expression_calculator.calculate(\"2 + 3 + 4\")\n        self.assertEqual(result, 9.0)\n\n    def test_calculate_3(self):\n        result = self.expression_calculator.calculate(\"2 * 3 * 4\")\n        self.assertEqual(result, 24.0)\n\n    def test_calculate_4(self):\n        result = self.expression_calculator.calculate(\"2 + 4 / 4\")\n        self.assertEqual(result, 3.0)\n\n    def test_calculate_5(self):\n        result = self.expression_calculator.calculate(\"(2 + 3) * 4\")\n        self.assertEqual(result, 20.0)\n\n\nclass ExpressionCalculatorTestPrepare(unittest.TestCase):\n    def setUp(self):\n        self.expression_calculator = ExpressionCalculator()\n\n    def test_prepare_1(self):\n        self.expression_calculator.prepare(\"2+3*4\")\n        self.assertEqual(self.expression_calculator.postfix_stack, deque(['2', '3', '4', '*', '+']))\n\n    def test_prepare_2(self):\n        self.expression_calculator.prepare(\"2+3/4\")\n        self.assertEqual(self.expression_calculator.postfix_stack, deque(['2', '3', '4', '/', '+']))\n\n    def test_prepare_3(self):\n        self.expression_calculator.prepare(\"2-3*4\")\n        self.assertEqual(self.expression_calculator.postfix_stack, deque(['2', '3', '4', '*', '-']))\n\n    def test_prepare_4(self):\n        self.expression_calculator.prepare(\"1+3*4\")\n        self.assertEqual(self.expression_calculator.postfix_stack, deque(['1', '3', '4', '*', '+']))\n\n    def test_prepare_5(self):\n        self.expression_calculator.prepare(\"(2+3)*4\")\n        self.assertEqual(self.expression_calculator.postfix_stack, deque(['2', '3', '+', '4', '*']))\n\n    def test_prepare_6(self):\n        self.expression_calculator.prepare(\"\")\n        self.assertEqual(self.expression_calculator.postfix_stack, deque([]))\n\n\nclass ExpressionCalculatorTestIsOperator(unittest.TestCase):\n    def setUp(self):\n        self.expression_calculator = ExpressionCalculator()\n\n    def test_is_operator_1(self):\n        self.assertTrue(self.expression_calculator.is_operator(\"+\"))\n\n    def test_is_operator_2(self):\n        self.assertTrue(self.expression_calculator.is_operator(\"-\"))\n\n    def test_is_operator_3(self):\n        self.assertTrue(self.expression_calculator.is_operator(\"*\"))\n\n    def test_is_operator_4(self):\n        self.assertTrue(self.expression_calculator.is_operator(\"/\"))\n\n    def test_is_operator_5(self):\n        self.assertFalse(self.expression_calculator.is_operator(\"5\"))\n\n\nclass ExpressionCalculatorTestCompare(unittest.TestCase):\n    def setUp(self):\n        self.expression_calculator = ExpressionCalculator()\n\n    def test_compare_1(self):\n        result = self.expression_calculator.compare(\"+\", \"-\")\n        self.assertTrue(result)\n\n    def test_compare_2(self):\n        result = self.expression_calculator.compare(\"*\", \"/\")\n        self.assertTrue(result)\n\n    def test_compare_3(self):\n        result = self.expression_calculator.compare(\"+\", \"*\")\n        self.assertTrue(result)\n\n    def test_compare_4(self):\n        result = self.expression_calculator.compare(\"*\", \"+\")\n        self.assertFalse(result)\n\n    def test_compare_5(self):\n        result = self.expression_calculator.compare(\"/\", \"+\")\n        self.assertFalse(result)\n\n    def test_compare_6(self):\n        result = self.expression_calculator.compare(\"%\", \"+\")\n        self.assertFalse(result)\n\n    def test_compare_7(self):\n        result = self.expression_calculator.compare(\"+\", \"%\")\n        self.assertTrue(result)\n\n\nclass ExpressionCalculatorTestCalculateMethod(unittest.TestCase):\n    def setUp(self):\n        self.expression_calculator = ExpressionCalculator()\n\n    def test_calculate_method_1(self):\n        result = self.expression_calculator._calculate(\"2\", \"3\", \"+\")\n        self.assertEqual(result, Decimal(5.0))\n\n    def test_calculate_method_2(self):\n        result = self.expression_calculator._calculate(\"3\", \"2\", \"-\")\n        self.assertEqual(result, Decimal(1.0))\n\n    def test_calculate_method_3(self):\n        result = self.expression_calculator._calculate(\"2\", \"3\", \"*\")\n        self.assertEqual(result, Decimal(6.0))\n\n    def test_calculate_method_4(self):\n        result = self.expression_calculator._calculate(\"3\", \"3\", \"/\")\n        self.assertEqual(result, Decimal(1.0))\n\n    def test_calculate_method_5(self):\n        result = self.expression_calculator._calculate(\"6\", \"2\", \"/\")\n        self.assertEqual(result, Decimal(3.0))\n\n    def test_calculate_method_6(self):\n        result = self.expression_calculator._calculate(\"6\", \"2\", \"%\")\n        self.assertEqual(result, Decimal(0.0))\n\n    def test_calculate_method_7(self):\n        try:\n            self.expression_calculator._calculate(\"6\", \"2\", \"??\")\n        except:\n            pass\n\n\nclass ExpressionCalculatorTestTransform(unittest.TestCase):\n    def setUp(self):\n        self.expression_calculator = ExpressionCalculator()\n\n    def test_transform_1(self):\n        result = self.expression_calculator.transform(\"2 + 3 * 4\")\n        self.assertEqual(result, \"2+3*4\")\n\n    def test_transform_2(self):\n        result = self.expression_calculator.transform(\"2 + 3 / 4\")\n        self.assertEqual(result, \"2+3/4\")\n\n    def test_transform_3(self):\n        result = self.expression_calculator.transform(\"2 - 3 * 4\")\n        self.assertEqual(result, \"2-3*4\")\n\n    def test_transform_4(self):\n        result = self.expression_calculator.transform(\"1 + 3 * 4\")\n        self.assertEqual(result, \"1+3*4\")\n\n    def test_transform_5(self):\n        result = self.expression_calculator.transform(\"-2 + (-3) * 4\")\n        self.assertEqual(result, \"~2+(~3)*4\")\n\n    def test_transform_6(self):\n        result = self.expression_calculator.transform(\"~(1 + 1)\")\n        self.assertEqual(result, \"0-(1+1)\")\n\n\nclass ExpressionCalculatorTest(unittest.TestCase):\n    def setUp(self):\n        self.expression_calculator = ExpressionCalculator()\n\n    def test_ExpressionCalculator(self):\n        result = self.expression_calculator.calculate(\"2 + 3 * 4\")\n        self.assertEqual(result, 14.0)\n\n        self.expression_calculator.prepare(\"2+3*4\")\n        self.assertEqual(self.expression_calculator.postfix_stack, deque(['2', '3', '4', '*', '+']))\n\n        self.assertTrue(self.expression_calculator.is_operator(\"+\"))\n\n        result = self.expression_calculator.compare(\"+\", \"-\")\n        self.assertTrue(result)\n\n        result = self.expression_calculator._calculate(\"2\", \"3\", \"+\")\n        self.assertEqual(result, Decimal(5.0))\n\n        result = self.expression_calculator.transform(\"2 + 3 * 4\")\n        self.assertEqual(result, \"2+3*4\")",
+  "reference_metrics": {
+    "methods": 6,
+    "reference_loc": 111,
+    "official_test_count": 37
+  },
+  "local_reference_test_run": {
+    "task_id": "ClassEval_39",
+    "returncode": 0,
+    "ran": 37,
+    "expected": 37,
+    "ok": true,
+    "tail": [
+      "",
+      "OK"
+    ]
+  },
+  "verifier": {
+    "test_setup": "write 'from solution import *\\n' + official_test_code to test_official.py in a fresh verifier directory containing candidate solution.py",
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "unittest",
+      "test_official"
+    ],
+    "env": {
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "timeout_sec": 60,
+    "checks": {
+      "type": "unittest_stderr",
+      "require_returncode": 0,
+      "expected_test_count": 37,
+      "pattern": "Ran (\\d+) tests"
+    }
+  },
+  "runtime_family": "python3.12_classeval",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "unittest_stderr",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "ClassEval canonical solutions and skeletons preflighted locally by source author (CPython 3.12.12); re-verified in repackaging test."
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "size": 9,
+            "fragments": [
+              [
+                2,
+                "cats",
+                1
+              ],
+              [
+                4,
+                "xyz",
+                1
+              ],
+              [
+                3,
+                "a",
+                1
+              ],
+              [
+                7,
+                "1234",
+                0
+              ]
+            ]
+          },
+          "answer": {
+            "text": "??ca!!z12",
+            "gaps": [
+              [
+                0,
+                2
+              ]
+            ],
+            "conflicts": [
+              [
+                4,
+                6
+              ]
+            ],
+            "sources": [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                7,
+                1
+              ],
+              [
+                7,
+                9,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "size": 5,
+            "fragments": [
+              [
+                0,
+                "ab",
+                1
+              ],
+              [
+                0,
+                "xy",
+                1
+              ],
+              [
+                0,
+                "gg",
+                2
+              ],
+              [
+                2,
+                "gg",
+                2
+              ]
+            ]
+          },
+          "answer": {
+            "text": "gggg?",
+            "gaps": [
+              [
+                4,
+                5
+              ]
+            ],
+            "conflicts": [],
+            "sources": [
+              [
+                0,
+                2,
+                2
+              ],
+              [
+                2,
+                4,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "size": 0,
+            "fragments": [
+              [
+                0,
+                "a",
+                5
+              ]
+            ]
+          },
+          "answer": {
+            "text": "",
+            "gaps": [],
+            "conflicts": [],
+            "sources": []
+          }
+        },
+        {
+          "payload": {
+            "size": 10,
+            "fragments": [
+              [
+                1,
+                "abc",
+                0
+              ],
+              [
+                2,
+                "bC",
+                0
+              ],
+              [
+                3,
+                "c",
+                0
+              ],
+              [
+                5,
+                "zz",
+                -1
+              ],
+              [
+                6,
+                "x",
+                -1
+              ],
+              [
+                7,
+                "y",
+                2
+              ]
+            ]
+          },
+          "answer": {
+            "text": "?ab!?z!y??",
+            "gaps": [
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                8,
+                10
+              ]
+            ],
+            "conflicts": [
+              [
+                3,
+                4
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "sources": [
+              [
+                1,
+                3,
+                0
+              ],
+              [
+                5,
+                6,
+                3
+              ],
+              [
+                7,
+                8,
+                5
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

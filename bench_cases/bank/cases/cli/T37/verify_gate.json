@@ -1,0 +1,164 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "a": [
+              "b"
+            ],
+            "b": [
+              "a"
+            ],
+            "c": [
+              "a"
+            ],
+            "d": []
+          },
+          "answer": {
+            "groups": {
+              "a": [
+                "a",
+                "b"
+              ],
+              "c": [
+                "c"
+              ],
+              "d": [
+                "d"
+              ]
+            },
+            "cycles": [
+              "a"
+            ],
+            "waves": [
+              [
+                "a",
+                "d"
+              ],
+              [
+                "c"
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "w": [
+              "w"
+            ],
+            "z": [
+              "w",
+              "w"
+            ]
+          },
+          "answer": {
+            "groups": {
+              "w": [
+                "w"
+              ],
+              "z": [
+                "z"
+              ]
+            },
+            "cycles": [
+              "w"
+            ],
+            "waves": [
+              [
+                "w"
+              ],
+              [
+                "z"
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {},
+          "answer": {
+            "groups": {},
+            "cycles": [],
+            "waves": []
+          }
+        },
+        {
+          "payload": {
+            "b": [],
+            "a": [
+              "b"
+            ],
+            "c": [
+              "b"
+            ],
+            "z": [
+              "a",
+              "c"
+            ],
+            "y": [
+              "x"
+            ],
+            "x": [
+              "y",
+              "b"
+            ]
+          },
+          "answer": {
+            "groups": {
+              "a": [
+                "a"
+              ],
+              "b": [
+                "b"
+              ],
+              "c": [
+                "c"
+              ],
+              "x": [
+                "x",
+                "y"
+              ],
+              "z": [
+                "z"
+              ]
+            },
+            "cycles": [
+              "x"
+            ],
+            "waves": [
+              [
+                "b"
+              ],
+              [
+                "a",
+                "c",
+                "x"
+              ],
+              [
+                "z"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

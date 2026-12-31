@@ -1,0 +1,177 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "start": "a",
+            "end": "c",
+            "time": 0,
+            "gap": 2,
+            "trips": [
+              [
+                "g",
+                "a",
+                "b",
+                2,
+                4
+              ],
+              [
+                "r",
+                "b",
+                "c",
+                5,
+                6
+              ],
+              [
+                "s",
+                "b",
+                "c",
+                6,
+                8
+              ],
+              [
+                "x",
+                "a",
+                "c",
+                1,
+                9
+              ]
+            ]
+          },
+          "answer": {
+            "arrival": 8,
+            "trips": [
+              "g",
+              "s"
+            ]
+          }
+        },
+        {
+          "payload": {
+            "start": "x",
+            "end": "z",
+            "time": 3,
+            "gap": 0,
+            "trips": [
+              [
+                "d",
+                "x",
+                "z",
+                2,
+                4
+              ]
+            ]
+          },
+          "answer": null
+        },
+        {
+          "payload": {
+            "start": "a",
+            "end": "a",
+            "time": 9,
+            "gap": 1,
+            "trips": []
+          },
+          "answer": {
+            "arrival": 9,
+            "trips": []
+          }
+        },
+        {
+          "payload": {
+            "start": "a",
+            "end": "c",
+            "time": 0,
+            "gap": 0,
+            "trips": [
+              [
+                "q",
+                "a",
+                "b",
+                0,
+                1
+              ],
+              [
+                "a",
+                "a",
+                "b",
+                0,
+                2
+              ],
+              [
+                "b",
+                "b",
+                "c",
+                3,
+                8
+              ]
+            ]
+          },
+          "answer": {
+            "arrival": 8,
+            "trips": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        {
+          "payload": {
+            "start": "a",
+            "end": "c",
+            "time": 0,
+            "gap": 0,
+            "trips": [
+              [
+                "q",
+                "a",
+                "b",
+                0,
+                1
+              ],
+              [
+                "b",
+                "b",
+                "c",
+                3,
+                8
+              ],
+              [
+                "z",
+                "a",
+                "c",
+                1,
+                8
+              ]
+            ]
+          },
+          "answer": {
+            "arrival": 8,
+            "trips": [
+              "z"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

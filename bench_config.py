@@ -88,6 +88,35 @@ def _read(path):
     with path.open("rb") as stream:
         return tomllib.load(stream)
 
+def load_question_bank(path):
+    """Load the split bench bank directory or a legacy single-file JSON bank."""
+    path = Path(path)
+    if path.is_dir():
+        metadata = json.loads((path / "metadata.json").read_text(encoding="utf-8"))
+        cases = path / "cases"
+        if not isinstance(metadata, dict) or not cases.is_dir():
+            raise ValueError(f"Invalid bench bank directory: {path}")
+        tasks = []
+        for question_path in sorted(cases.rglob("question.json")):
+            case_dir = question_path.parent
+            task = json.loads(question_path.read_text(encoding="utf-8"))
+            if not isinstance(task, dict) or "verification" in task:
+                raise ValueError(f"Invalid question file: {question_path}")
+            if task.get("id") != case_dir.name:
+                raise ValueError(f"Question ID does not match directory: {question_path}")
+            answer = json.loads((case_dir / "answer.json").read_text(encoding="utf-8"))
+            gate = json.loads((case_dir / "verify_gate.json").read_text(encoding="utf-8"))
+            task["verification"] = {**gate, **answer}
+            tasks.append(task)
+        if not tasks:
+            raise ValueError(f"no tasks found in {path}")
+        metadata["tasks"] = sorted(tasks, key=lambda task: task["id"])
+        return metadata
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("tasks"), list) or not data["tasks"]:
+        raise ValueError(f"no tasks found in {path}")
+    return data
+
 
 def _table(value, name, keys=None):
     if not isinstance(value, dict):

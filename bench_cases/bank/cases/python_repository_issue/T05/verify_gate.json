@@ -1,0 +1,101 @@
+{
+  "provenance_id": "sympy__sympy-22914",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/sympy/sympy",
+  "base_commit": "c4e836cdf73fc6aa7bab6a86719a0f08861ffb1d",
+  "evidence": {
+    "labels": [
+      "F2.5",
+      "F2.0"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "15 min - 1 hour",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "sympy/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/sympy/printing/tests/test_pycode.py b/sympy/printing/tests/test_pycode.py\n--- a/sympy/printing/tests/test_pycode.py\n+++ b/sympy/printing/tests/test_pycode.py\n@@ -6,7 +6,7 @@\n from sympy.core import Expr, Mod, symbols, Eq, Le, Gt, zoo, oo, Rational, Pow\n from sympy.core.numbers import pi\n from sympy.core.singleton import S\n-from sympy.functions import acos, KroneckerDelta, Piecewise, sign, sqrt\n+from sympy.functions import acos, KroneckerDelta, Piecewise, sign, sqrt, Min, Max\n from sympy.logic import And, Or\n from sympy.matrices import SparseMatrix, MatrixSymbol, Identity\n from sympy.printing.pycode import (\n@@ -58,6 +58,9 @@ def test_PythonCodePrinter():\n     assert prntr.doprint((2,3)) == \"(2, 3)\"\n     assert prntr.doprint([2,3]) == \"[2, 3]\"\n \n+    assert prntr.doprint(Min(x, y)) == \"min(x, y)\"\n+    assert prntr.doprint(Max(x, y)) == \"max(x, y)\"\n+\n \n def test_PythonCodePrinter_standard():\n     prntr = PythonCodePrinter()\n",
+  "source_patch_stats": {
+    "source_files": {
+      "sympy/printing/pycode.py": {
+        "add": 2,
+        "del": 0
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 2,
+    "source_deleted": 0,
+    "all_modified_files": [
+      "sympy/printing/pycode.py"
+    ]
+  },
+  "f2p": [
+    "test_PythonCodePrinter"
+  ],
+  "p2p": [
+    "test_PythonCodePrinter_standard",
+    "test_MpmathPrinter",
+    "test_NumPyPrinter",
+    "test_SciPyPrinter",
+    "test_pycode_reserved_words",
+    "test_sqrt",
+    "test_frac",
+    "test_printmethod",
+    "test_codegen_ast_nodes",
+    "test_issue_14283",
+    "test_NumPyPrinter_print_seq",
+    "test_issue_16535_16536",
+    "test_Integral",
+    "test_fresnel_integrals",
+    "test_beta",
+    "test_airy",
+    "test_airy_prime"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "bin/test",
+      "-C",
+      "--verbose",
+      "sympy/printing/tests/test_pycode.py"
+    ],
+    "env": {
+      "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "{verifier_dir}",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "sympy_bin_test",
+      "require_returncode": 0,
+      "f2p_names": [
+        "test_PythonCodePrinter"
+      ],
+      "note": "F2P bare function names must appear in verbose stdout/stderr; whole target test file must pass (exit 0)."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_sympy",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "sympy_bin_test",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

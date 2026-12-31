@@ -178,6 +178,43 @@ def test_config_errors_are_cli_errors(tmp_path):
         config.parse_settings(argparse.ArgumentParser(), ["--config", str(tmp_path / "missing")])
 
 
+def test_split_bank_loader_and_validation(tmp_path):
+    bank = tmp_path / "bank"
+    case = bank / "cases" / "cli" / "T99"
+    case.mkdir(parents=True)
+    (bank / "metadata.json").write_text('{"schema_version": 1}', encoding="utf-8")
+    (case / "question.json").write_text('{"id": "T99", "prompt": "x"}', encoding="utf-8")
+    (case / "answer.json").write_text('{"gold_files": {"a": "x"}}', encoding="utf-8")
+    (case / "verify_gate.json").write_text('{"allowed_source": {"mode": "files"}}', encoding="utf-8")
+    loaded = config.load_question_bank(bank)
+    assert loaded == {
+        "schema_version": 1,
+        "tasks": [
+            {
+                "id": "T99",
+                "prompt": "x",
+                "verification": {"allowed_source": {"mode": "files"}, "gold_files": {"a": "x"}},
+            }
+        ],
+    }
+    broken = tmp_path / "broken"
+    broken.mkdir()
+    (broken / "metadata.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="Invalid bench bank"):
+        config.load_question_bank(broken)
+    (case / "question.json").write_text('{"id": "T99", "verification": {}}', encoding="utf-8")
+    with pytest.raises(ValueError, match="Invalid question"):
+        config.load_question_bank(bank)
+    (case / "question.json").write_text('{"id": "T98"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match"):
+        config.load_question_bank(bank)
+    empty = tmp_path / "empty"
+    (empty / "cases").mkdir(parents=True)
+    (empty / "metadata.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="no tasks"):
+        config.load_question_bank(empty)
+
+
 def test_plan_uses_named_targets_and_independent_relay(tmp_path):
     active = config.load_config()
     config_file = write_config(

@@ -1,0 +1,92 @@
+{
+  "id": "T18",
+  "title": "SQLQueryBuilder class (ClassEval_80)",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_class_implementation",
+  "track": "B_classeval_class",
+  "task_category": null,
+  "difficulty_hint": "class implementation: 4 methods, ~31 reference LOC, 25 hidden unit tests",
+  "evidence_label": "CE-REF",
+  "evidence_labels_all": [
+    "CE-REF"
+  ],
+  "prompt": "Implement the Python class `SQLQueryBuilder` in the file `solution.py` in your workspace. `solution.py` already contains the required imports, class skeleton, method signatures, and docstrings. Complete the method bodies so the class satisfies the full specification below.\n\n### Class specification and skeleton\n\n```python\nclass SQLQueryBuilder:\n    \"\"\"\n    This class provides to build SQL queries, including SELECT, INSERT, UPDATE, and DELETE statements. \n    \"\"\"\n\n\n    @staticmethod\n    def select(table, columns='*', where=None):\n        \"\"\"\n        Generate the SELECT SQL statement from the given parameters.\n        :param table: str, the query table in database.\n        :param columns: list of str, ['col1', 'col2'].\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        return query: str, the SQL query statement.\n        >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n        \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n        \"\"\"\n\n    @staticmethod\n    def insert(table, data):\n        \"\"\"\n        Generate the INSERT SQL statement from the given parameters.\n        :param table: str, the table to be inserted in database.\n        :param data: dict, the key and value in SQL insert statement\n        :return query: str, the SQL insert statement.\n        >>> SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14})\n        \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\n        \"\"\"\n\n    @staticmethod\n    def delete(table, where=None):\n        \"\"\"\n        Generate the DELETE SQL statement from the given parameters.\n        :param table: str, the table that will be excuted with DELETE operation in database\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        :return query: str, the SQL delete statement.\n        >>> SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14})\n        \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\n        \"\"\"\n\n    @staticmethod\n    def update(table, data, where=None):\n        \"\"\"\n        Generate the UPDATE SQL statement from the given parameters.\n        :param table: str, the table that will be excuted with UPDATE operation in database\n        :param data: dict, the key and value in SQL update statement\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        >>> SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where = {'name':'Test'})\n        \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\n        \"\"\"\n```\n\nAdditional explicit contract rules:\n- All four methods are `@staticmethod`s that generate and return plain SQL strings. Do NOT connect to any database and do NOT execute SQL. Never append a trailing semicolon.\n- Preserve dictionary insertion order for keys, columns, and values.\n- All `where` values and `data` values are formatted as single-quoted strings `'...'` containing `str(value)` — including numbers and floats (`30` becomes `'30'`, `1.0` becomes `'1.0'`, `'Test'` becomes `'Test'`). Multiple conditions are joined by `' AND '` and multiple columns by `', '` (comma + single space).\n- Exact formats (also shown in the docstrings):\n  - `select(table, columns='*', where=None)`: `'SELECT ' + (columns if isinstance(columns, str) else ', '.join(columns)) + ' FROM ' + table`, plus `' WHERE ' + ' AND '.join(f\"{k}='{v}'\" for k, v in where.items())` when `where` is not `None`.\n  - `insert(table, data)`: `\"INSERT INTO {table} ({col_names_comma_space}) VALUES ({quoted_values_comma_space})\"`.\n  - `delete(table, where=None)`: `'DELETE FROM ' + table` plus the `WHERE` clause when `where` is not `None`.\n  - `update(table, data, where=None)`: `'UPDATE ' + table + ' SET ' + ', '.join(f\"{k}='{v}'\" for k, v in data.items())` plus the `WHERE` clause when `where` is not `None`.\n- Verified examples: `select('users', ['name']) == 'SELECT name FROM users'`, `select('users', '*') == 'SELECT * FROM users'`, `delete('items') == 'DELETE FROM items'`, `update('items', {'price': 1.0}) == \"UPDATE items SET price='1.0'\"`, and `insert('table1', {'name': 'Test', 'age': 14}) == \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"`.\n\nA public smoke test script `smoke_check.py` is provided in the workspace. Run it with `python smoke_check.py` (it must exit with code 0 and print nothing on success). Grading runs a separate, larger private `unittest` suite against `solution.py` only.\n\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "ede5bb6018c2bbb3ccb2202cfe0cd1a935da196611516ffb36dbf4f77836fc7f",
+  "prompt_utf8_bytes": 5307,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": true,
+  "self_contained_note": "All initial workspace files are inline in setup.files; only a Python interpreter is needed.",
+  "setup": {
+    "type": "inline_files",
+    "files": {
+      "solution.py": "class SQLQueryBuilder:\n    \"\"\"\n    This class provides to build SQL queries, including SELECT, INSERT, UPDATE, and DELETE statements. \n    \"\"\"\n\n\n    @staticmethod\n    def select(table, columns='*', where=None):\n        \"\"\"\n        Generate the SELECT SQL statement from the given parameters.\n        :param table: str, the query table in database.\n        :param columns: list of str, ['col1', 'col2'].\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        return query: str, the SQL query statement.\n        >>> SQLQueryBuilder.select('table1', columns = [\"col1\",\"col2\"], where = {\"age\": 15})\n        \"SELECT col1, col2 FROM table1 WHERE age='15'\"\n        \"\"\"\n\n    @staticmethod\n    def insert(table, data):\n        \"\"\"\n        Generate the INSERT SQL statement from the given parameters.\n        :param table: str, the table to be inserted in database.\n        :param data: dict, the key and value in SQL insert statement\n        :return query: str, the SQL insert statement.\n        >>> SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14})\n        \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\n        \"\"\"\n\n    @staticmethod\n    def delete(table, where=None):\n        \"\"\"\n        Generate the DELETE SQL statement from the given parameters.\n        :param table: str, the table that will be excuted with DELETE operation in database\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        :return query: str, the SQL delete statement.\n        >>> SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14})\n        \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\n        \"\"\"\n\n    @staticmethod\n    def update(table, data, where=None):\n        \"\"\"\n        Generate the UPDATE SQL statement from the given parameters.\n        :param table: str, the table that will be excuted with UPDATE operation in database\n        :param data: dict, the key and value in SQL update statement\n        :param where: dict, {key1: value1, key2: value2 ...}. The query condition.\n        >>> SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where = {'name':'Test'})\n        \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\n        \"\"\"\n\n",
+      "smoke_check.py": "from solution import *\nassert SQLQueryBuilder.select('table1', [\"col1\",\"col2\"], {\"age\": 15}) == \"SELECT col1, col2 FROM table1 WHERE age='15'\"\nassert SQLQueryBuilder.select('users', '*') == 'SELECT * FROM users'\nassert SQLQueryBuilder.select('users', ['name']) == 'SELECT name FROM users'\nassert SQLQueryBuilder.insert('table1', {'name': 'Test', 'age': 14}) == \"INSERT INTO table1 (name, age) VALUES ('Test', '14')\"\nassert SQLQueryBuilder.delete('items') == 'DELETE FROM items'\nassert SQLQueryBuilder.delete('table1', {'name': 'Test', 'age': 14}) == \"DELETE FROM table1 WHERE name='Test' AND age='14'\"\nassert SQLQueryBuilder.update('table1', {'name': 'Test2', 'age': 15}, where={'name':'Test'}) == \"UPDATE table1 SET name='Test2', age='15' WHERE name='Test'\"\nassert SQLQueryBuilder.update('items', {'price': 1.0}) == \"UPDATE items SET price='1.0'\"\n"
+    },
+    "file_sha256": {
+      "solution.py": "8e337833c841ff8e1ed51431f0743026507edc7b7ddd338582b2300b8cd64c8a",
+      "smoke_check.py": "58749ed057649129ac5467fc9a030598a5114ba2c10ffab0aeea4de159b69c89"
+    },
+    "template": {
+      "kind": "class_skeleton_only",
+      "repo_url": "https://github.com/ClassEval-100/ClassEval",
+      "class_eval_task_index": 80
+    },
+    "repo_url": "https://github.com/ClassEval-100/ClassEval",
+    "base_commit": null,
+    "requires_external_repo_download_at_build_time": false,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": false,
+    "notes": [
+      "Workspace is fully specified by setup.files (solution.py public skeleton and smoke_check.py); write these files verbatim into a fresh workspace directory.",
+      "template.repo_url for ClassEval is provenance metadata only; downloading ClassEval is NOT required.",
+      "Allowed grading collection is verification.allowed_source (only solution.py); agent edits to smoke_check.py or extra files are ignored by the verifier."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.12_classeval",
+    "python_version": "3.12",
+    "preinstalled_packages": [],
+    "notes": "Standard library only. Verified on CPython 3.12.12. Runs on CPython 3.9+ as well after preflight.",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.12 stdlib (python3.12_classeval)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "smoke_check.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONNOUSERSITE": "1"
+    },
+    "expected_returncode": 0
+  },
+  "provenance": {
+    "provenance_id": "ClassEval_80",
+    "provenance_dataset": "ClassEval",
+    "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+    "public_manifest_mapping_id": "ClassEval_80",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": null,
+    "reference_metrics": {
+      "methods": 4,
+      "reference_loc": 31,
+      "official_test_count": 25
+    }
+  }
+}

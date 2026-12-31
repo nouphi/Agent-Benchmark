@@ -1,0 +1,115 @@
+{
+  "provenance_id": "sympy__sympy-24213",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/sympy/sympy",
+  "base_commit": "e8c22f6eac7314be8d92590bfff92ced79ee03e2",
+  "evidence": {
+    "labels": [
+      "F2.5",
+      "F2.0"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "15 min - 1 hour",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "sympy/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/sympy/physics/units/tests/test_quantities.py b/sympy/physics/units/tests/test_quantities.py\n--- a/sympy/physics/units/tests/test_quantities.py\n+++ b/sympy/physics/units/tests/test_quantities.py\n@@ -561,6 +561,22 @@ def test_issue_24062():\n     exp_expr = 1 + exp(expr)\n     assert SI._collect_factor_and_dimension(exp_expr) == (1 + E, Dimension(1))\n \n+def test_issue_24211():\n+    from sympy.physics.units import time, velocity, acceleration, second, meter\n+    V1 = Quantity('V1')\n+    SI.set_quantity_dimension(V1, velocity)\n+    SI.set_quantity_scale_factor(V1, 1 * meter / second)\n+    A1 = Quantity('A1')\n+    SI.set_quantity_dimension(A1, acceleration)\n+    SI.set_quantity_scale_factor(A1, 1 * meter / second**2)\n+    T1 = Quantity('T1')\n+    SI.set_quantity_dimension(T1, time)\n+    SI.set_quantity_scale_factor(T1, 1 * second)\n+\n+    expr = A1*T1 + V1\n+    # should not throw ValueError here\n+    SI._collect_factor_and_dimension(expr)\n+\n \n def test_prefixed_property():\n     assert not meter.is_prefixed\n",
+  "source_patch_stats": {
+    "source_files": {
+      "sympy/physics/units/unitsystem.py": {
+        "add": 1,
+        "del": 1
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 1,
+    "source_deleted": 1,
+    "all_modified_files": [
+      "sympy/physics/units/unitsystem.py"
+    ]
+  },
+  "f2p": [
+    "test_issue_24211"
+  ],
+  "p2p": [
+    "test_str_repr",
+    "test_eq",
+    "test_convert_to",
+    "test_Quantity_definition",
+    "test_abbrev",
+    "test_print",
+    "test_Quantity_eq",
+    "test_add_sub",
+    "test_quantity_abs",
+    "test_check_unit_consistency",
+    "test_mul_div",
+    "test_units",
+    "test_issue_quart",
+    "test_issue_5565",
+    "test_find_unit",
+    "test_Quantity_derivative",
+    "test_quantity_postprocessing",
+    "test_factor_and_dimension",
+    "test_dimensional_expr_of_derivative",
+    "test_get_dimensional_expr_with_function",
+    "test_binary_information",
+    "test_conversion_with_2_nonstandard_dimensions",
+    "test_eval_subs",
+    "test_issue_14932",
+    "test_issue_14547",
+    "test_deprecated_quantity_methods",
+    "test_issue_22164",
+    "test_issue_22819",
+    "test_issue_20288",
+    "test_issue_24062",
+    "test_prefixed_property"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "bin/test",
+      "-C",
+      "--verbose",
+      "sympy/physics/units/tests/test_quantities.py"
+    ],
+    "env": {
+      "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "{verifier_dir}",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "sympy_bin_test",
+      "require_returncode": 0,
+      "f2p_names": [
+        "test_issue_24211"
+      ],
+      "note": "F2P bare function names must appear in verbose stdout/stderr; whole target test file must pass (exit 0)."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_sympy",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "sympy_bin_test",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

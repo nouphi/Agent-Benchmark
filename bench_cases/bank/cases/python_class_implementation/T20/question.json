@@ -1,0 +1,92 @@
+{
+  "id": "T20",
+  "title": "Words2Numbers class (ClassEval_97)",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_class_implementation",
+  "track": "B_classeval_class",
+  "task_category": null,
+  "difficulty_hint": "class implementation: 2 methods, ~74 reference LOC, 13 hidden unit tests",
+  "evidence_label": "CE-REF",
+  "evidence_labels_all": [
+    "CE-REF"
+  ],
+  "prompt": "Implement the Python class `Words2Numbers` in the file `solution.py` in your workspace. `solution.py` already contains the required imports, class skeleton, method signatures, and docstrings. Complete the method bodies so the class satisfies the full specification below.\n\n### Class specification and skeleton\n\n```python\nclass Words2Numbers:\n    \"\"\"\n    The class provides a text-to-number conversion utility, allowing conversion of written numbers (in words) to their numerical representation.\n    \"\"\"\n\n\n    def __init__(self):\n        \"\"\"\n        Initialize the word lists and dictionaries required for conversion\n        \"\"\"\n        self.numwords = {}\n        self.units = [\n            \"zero\", \"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\",\n            \"nine\", \"ten\", \"eleven\", \"twelve\", \"thirteen\", \"fourteen\", \"fifteen\",\n            \"sixteen\", \"seventeen\", \"eighteen\", \"nineteen\",\n        ]\n        self.tens = [\"\", \"\", \"twenty\", \"thirty\", \"forty\", \"fifty\", \"sixty\", \"seventy\", \"eighty\", \"ninety\"]\n        self.scales = [\"hundred\", \"thousand\", \"million\", \"billion\", \"trillion\"]\n\n        self.numwords[\"and\"] = (1, 0)\n        for idx, word in enumerate(self.units):\n            self.numwords[word] = (1, idx)\n        for idx, word in enumerate(self.tens):\n            self.numwords[word] = (1, idx * 10)\n        for idx, word in enumerate(self.scales):\n            self.numwords[word] = (10 ** (idx * 3 or 2), 0)\n\n        self.ordinal_words = {'first': 1, 'second': 2, 'third': 3, 'fifth': 5, 'eighth': 8, 'ninth': 9, 'twelfth': 12}\n        self.ordinal_endings = [('ieth', 'y'), ('th', '')]\n\n\n    def text2int(self, textnum):\n        \"\"\"\n        Convert the word string to the corresponding integer string\n        :param textnum: string, the word string to be converted\n        :return: string, the final converted integer string\n        >>> w2n = Words2Numbers()\n        >>> w2n.text2int(\"thirty-two\")\n        \"32\"\n        \"\"\"\n\n    def is_valid_input(self, textnum):\n        \"\"\"\n        Check if the input text contains only valid words that can be converted into numbers.\n        :param textnum: The input text containing words representing numbers.\n        :return: True if input is valid, False otherwise.\n        >>> w2n = Words2Numbers()\n        >>> w2n.is_valid_input(\"thirty-two\")\n        False\n        \"\"\"\n```\n\nAdditional explicit contract rules (note one docstring example is outdated — follow this contract):\n- Hyphens are treated as word separators: replace `'-'` with `' '` and split on whitespace (case handling consistent with lowercase input words).\n- Vocabulary (`self.numwords`): `\"and\"` plus cardinals `\"zero\"`..`\"nineteen\"` (values 0..19), `\"twenty\"`..`\"ninety\"` in steps of ten, and scales `\"hundred\"` (100), `\"thousand\"` (10^3), `\"million\"` (10^6), `\"billion\"` (10^9), `\"trillion\"` (10^12). Standard conventional parsing accumulates current group values (`current = current * scale + increment` for units/tens/ordinals and `result += current; current = 0` when `scale > 100`) and flushes completed groups at larger scales.\n- Ordinal words must also be supported both by `text2int` and `is_valid_input`: irregular ordinals `{'first': 1, 'second': 2, 'third': 3, 'fifth': 5, 'eighth': 8, 'ninth': 9, 'twelfth': 12}`, plus ordinal endings `('ieth', 'y')` (e.g. `'twentieth'` -> `'twenty'`) and `('th', '')` (e.g. `'fifteenth'` -> `'fifteen'`, `'nineteenth'` -> `'nineteen'`) applied when mapping ordinal tokens back to cardinal vocabulary. Store `self.ordinal_words` on the instance in `__init__` in addition to the skeleton's fields (you may also initialize extra attributes as needed; `__init__` in the skeleton may be completed/extended as long as `self.numwords` etc. are populated).\n- `text2int(textnum)` converts recognized number/ordinal words to a decimal integer **string** and joins adjacent non-number words with spaces (for invalid words, recognized number segments are converted and unknown words are preserved in the returned string). Exact examples: `text2int(\"thirty-two\") == \"32\"`, `text2int(\"one hundred and twenty-three\") == \"123\"`, `text2int(\"two thousand and nineteen\") == \"2019\"`, `text2int(\"one million and eleven\") == \"1000011\"`, `text2int(\"one million one hundred sixty-ninth\") == \"1000169\"`, `text2int(\"seventy two thousand and hundred eleven\") == \"72011\"`.\n- `is_valid_input(textnum)` checks **vocabulary membership of each token after replacing `'-'` with `' '` and splitting on whitespace** (including ordinal forms above and `\"and\"`), NOT strict English number grammar. It returns `True` if all tokens are recognized, `False` if any token is unknown. Therefore: `is_valid_input(\"thirty-two\")` is `True` (the docstring's `False` example is outdated — follow `True`), `is_valid_input(\"second hundred and third\")` is `True`, `is_valid_input(\"twenty-fifth thousand three hundred and forty-second\")` is `True`, `is_valid_input(\"seventy two thousand and hundred eleven\")` is `True`, and `is_valid_input(\"eleventy thousand and five\")` is `False`.\n\nA public smoke test script `smoke_check.py` is provided in the workspace. Run it with `python smoke_check.py` (it must exit with code 0 and print nothing on success). Grading runs a separate, larger private `unittest` suite against `solution.py` only.\n\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "1f251925994b6809de7db1ff931ffded03f9544ff91d36539e53ada0dee4ab9f",
+  "prompt_utf8_bytes": 6125,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": true,
+  "self_contained_note": "All initial workspace files are inline in setup.files; only a Python interpreter is needed.",
+  "setup": {
+    "type": "inline_files",
+    "files": {
+      "solution.py": "class Words2Numbers:\n    \"\"\"\n    The class provides a text-to-number conversion utility, allowing conversion of written numbers (in words) to their numerical representation.\n    \"\"\"\n\n\n    def __init__(self):\n        \"\"\"\n        Initialize the word lists and dictionaries required for conversion\n        \"\"\"\n        self.numwords = {}\n        self.units = [\n            \"zero\", \"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\",\n            \"nine\", \"ten\", \"eleven\", \"twelve\", \"thirteen\", \"fourteen\", \"fifteen\",\n            \"sixteen\", \"seventeen\", \"eighteen\", \"nineteen\",\n        ]\n        self.tens = [\"\", \"\", \"twenty\", \"thirty\", \"forty\", \"fifty\", \"sixty\", \"seventy\", \"eighty\", \"ninety\"]\n        self.scales = [\"hundred\", \"thousand\", \"million\", \"billion\", \"trillion\"]\n\n        self.numwords[\"and\"] = (1, 0)\n        for idx, word in enumerate(self.units):\n            self.numwords[word] = (1, idx)\n        for idx, word in enumerate(self.tens):\n            self.numwords[word] = (1, idx * 10)\n        for idx, word in enumerate(self.scales):\n            self.numwords[word] = (10 ** (idx * 3 or 2), 0)\n\n        self.ordinal_words = {'first': 1, 'second': 2, 'third': 3, 'fifth': 5, 'eighth': 8, 'ninth': 9, 'twelfth': 12}\n        self.ordinal_endings = [('ieth', 'y'), ('th', '')]\n\n\n    def text2int(self, textnum):\n        \"\"\"\n        Convert the word string to the corresponding integer string\n        :param textnum: string, the word string to be converted\n        :return: string, the final converted integer string\n        >>> w2n = Words2Numbers()\n        >>> w2n.text2int(\"thirty-two\")\n        \"32\"\n        \"\"\"\n\n    def is_valid_input(self, textnum):\n        \"\"\"\n        Check if the input text contains only valid words that can be converted into numbers.\n        :param textnum: The input text containing words representing numbers.\n        :return: True if input is valid, False otherwise.\n        >>> w2n = Words2Numbers()\n        >>> w2n.is_valid_input(\"thirty-two\")\n        False\n        \"\"\"\n\n",
+      "smoke_check.py": "from solution import *\nw = Words2Numbers()\nassert w.text2int(\"thirty-two\") == \"32\"\nassert w.text2int(\"one hundred and twenty-three\") == \"123\"\nassert w.text2int(\"one million and eleven\") == \"1000011\"\nassert w.text2int(\"one million one hundred sixty-ninth\") == \"1000169\"\nassert w.text2int(\"seventy two thousand and hundred eleven\") == \"72011\"\nassert w.is_valid_input(\"thirty-two\") is True\nassert w.is_valid_input(\"second hundred and third\") is True\nassert w.is_valid_input(\"seventy two thousand and hundred eleven\") is True\nassert w.is_valid_input(\"eleventy thousand and five\") is False\n"
+    },
+    "file_sha256": {
+      "solution.py": "562f902a684e6051e2b79ccdd51a147e8dc6f3793b77b14ccf6c00b1edf2aa07",
+      "smoke_check.py": "11bdcd2b4ec8af1a6ed10c6b3f16ec17570d6236ceafc366679cf44b7eb9024c"
+    },
+    "template": {
+      "kind": "class_skeleton_only",
+      "repo_url": "https://github.com/ClassEval-100/ClassEval",
+      "class_eval_task_index": 97
+    },
+    "repo_url": "https://github.com/ClassEval-100/ClassEval",
+    "base_commit": null,
+    "requires_external_repo_download_at_build_time": false,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": false,
+    "notes": [
+      "Workspace is fully specified by setup.files (solution.py public skeleton and smoke_check.py); write these files verbatim into a fresh workspace directory.",
+      "template.repo_url for ClassEval is provenance metadata only; downloading ClassEval is NOT required.",
+      "Allowed grading collection is verification.allowed_source (only solution.py); agent edits to smoke_check.py or extra files are ignored by the verifier."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.12_classeval",
+    "python_version": "3.12",
+    "preinstalled_packages": [],
+    "notes": "Standard library only. Verified on CPython 3.12.12. Runs on CPython 3.9+ as well after preflight.",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.12 stdlib (python3.12_classeval)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "smoke_check.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONNOUSERSITE": "1"
+    },
+    "expected_returncode": 0
+  },
+  "provenance": {
+    "provenance_id": "ClassEval_97",
+    "provenance_dataset": "ClassEval",
+    "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+    "public_manifest_mapping_id": "ClassEval_97",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": null,
+    "reference_metrics": {
+      "methods": 2,
+      "reference_loc": 74,
+      "official_test_count": 13
+    }
+  }
+}

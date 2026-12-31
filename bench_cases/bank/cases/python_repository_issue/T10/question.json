@@ -1,0 +1,120 @@
+{
+  "id": "T10",
+  "title": "Hide internal unittest/xunit fixtures from default --fixtures output",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Python",
+  "category": "python_repository_issue",
+  "track": "A_python_repo_issue",
+  "task_category": null,
+  "difficulty_hint": "15 min - 1 hour",
+  "evidence_label": "F2.5",
+  "evidence_labels_all": [
+    "F2.5",
+    "F2.0"
+  ],
+  "prompt": "In this test runner, internal fixtures created to support `unittest.TestCase` `setUpClass`/`tearDownClass` (and class-level xunit setup/teardown) appear in `pytest --fixtures` output even though they are implementation details and their docstrings or generated names produce noisy entries such as \"no docstring available\".\n\nRequired behavior:\n- Internal fixture definitions used for `unittest` class-level setup/teardown (`setUpClass` / `tearDownClass` wrappers) and for xunit-style `setup_class`/`teardown_class` support must be marked private/hidden (using pytest's internal fixture-name visibility convention, e.g. leading-underscore private naming or internal visibility metadata as used by this codebase) so they are NOT listed in default `pytest --fixtures` output.\n- Running `pytest --fixtures` (non-verbose) on a suite containing a `unittest.TestCase` subclass with `@classmethod def setUpClass(cls): pass` must exit with code 0 and must NOT contain the line text matching `*no docstring available*` (nor list those internal helper fixtures as public fixtures).\n- Running `pytest --fixtures -v` (verbose) on the same suite MUST still include the internal fixture details (matching `*no docstring available*` for fixtures lacking docstrings), i.e. verbose fixture listing shows private fixtures while default listing hides them.\n- Class-level setup/teardown still executes normally for `unittest.TestCase` and nose/xunit style tests.\n\nAllowed edits: `.py` implementation files under `src/` only. Do not modify anything under `testing/`, `docs/`, `changelog/`, or packaging/configuration files (`setup.cfg`, `pyproject.toml`, `tox.ini`, `setup.py`).\n\nVisible regression check (use the preconfigured Python 3.9 interpreter for this workspace):\n`python -m pytest -q testing/test_nose.py testing/test_unittest.py`\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "84ebb4a8ae92a0de41d57b7539da085096cb380cb35c3790c26df94429ea31de",
+  "prompt_utf8_bytes": 2672,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": false,
+  "self_contained_note": "NOT self-contained in JSON: requires external repository checkout at base_commit plus preinstalled dependencies/node_modules/offline Maven repo prepared into a clean template.",
+  "setup": {
+    "type": "repo_template",
+    "files": {},
+    "file_sha256": {},
+    "template": {
+      "repo_url": "https://github.com/pytest-dev/pytest",
+      "base_commit": "6e7dc8bac831cd8cf7a53b08efa366bd84f0c0fe"
+    },
+    "repo_url": "https://github.com/pytest-dev/pytest",
+    "base_commit": "6e7dc8bac831cd8cf7a53b08efa366bd84f0c0fe",
+    "requires_external_repo_download_at_build_time": true,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": true,
+    "notes": [
+      "Build phase is the ONLY phase allowed network access: fetch repo_url and checkout exact 40-char base_commit with core.autocrlf=false (LF line endings).",
+      "Export a clean source snapshot without .git (or squash to one root commit with no remotes/tags/branches/reflogs) into a read-only clean template directory named by task id.",
+      "Never run editable pip install pointing into a copied run workspace; use shared dependency-only virtualenvs and point PYTHONPATH (or workspace cwd for SymPy bin/test) at each run copy.",
+      "Warm dependency caches in a scratch build copy (Python wheelhouse + shared venv, Maven local repository via gold test run, or npm ci/node_modules from lockfile), then discard all compiled gold artifacts, .pyc, and Maven target/ from the frozen base template.",
+      "Before agent runs: copy clean template into a fresh isolated agent workspace, put runtime binaries/venv Scripts (or bin) and JDK bin on PATH in the child env only, and expose ONLY prompt + workspace to the agent.",
+      "For verification: verify_task copies the pristine clean template again into a separate temp verifier directory and copies ONLY candidate files matching verification.allowed_source.",
+      "Prompt states that the workspace is already prepared with runtime and dependencies; the runner MUST prepare that workspace from the prebuilt template before starting the agent. setup.files is empty because base source is not embedded in JSON."
+    ]
+  },
+  "environment": {
+    "language": "Python",
+    "runtime_family": "python3.9_pytest",
+    "python_version": "3.9",
+    "notes": "CPython 3.9 project-local venv with official SWE-bench pinned test dependencies (use pytest5_packages for pytest-5631 and pytest63_packages for pytest-8399); test local src via PYTHONPATH.",
+    "preinstalled_packages": [
+      "attrs==23.1.0",
+      "iniconfig==2.0.0",
+      "packaging==23.1",
+      "pluggy==0.13.1",
+      "py==1.11.0",
+      "toml==0.10.2"
+    ],
+    "base_commit_full": "6e7dc8bac831cd8cf7a53b08efa366bd84f0c0fe",
+    "repo_url": "https://github.com/pytest-dev/pytest",
+    "executable_kind": "python_venv",
+    "required_toolchains": [
+      "CPython 3.9 (project venv python3.9_pytest)",
+      "git CLI (verifier patch apply only)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py.",
+    "python_runtime_config_key": "python_executables.python3.9_pytest"
+  },
+  "visible_check": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pytest",
+      "-q",
+      "testing/test_nose.py",
+      "testing/test_unittest.py"
+    ],
+    "cwd": ".",
+    "env": {
+      "PYTHONPATH": "src",
+      "PYTHONNOUSERSITE": "1"
+    },
+    "windows_note": "runner prepends the task Python 3.9 venv Scripts/ directory (or bin/ on POSIX) to PATH"
+  },
+  "provenance": {
+    "provenance_id": "pytest-dev__pytest-8399",
+    "provenance_dataset": "SWE-bench Verified",
+    "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+    "public_manifest_mapping_id": "pytest-dev__pytest-8399",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": {
+      "source_files": {
+        "src/_pytest/python.py": {
+          "add": 4,
+          "del": 4
+        },
+        "src/_pytest/unittest.py": {
+          "add": 1,
+          "del": 1
+        }
+      },
+      "source_file_count": 2,
+      "source_added": 5,
+      "source_deleted": 5,
+      "all_modified_files": [
+        "src/_pytest/python.py",
+        "src/_pytest/unittest.py"
+      ]
+    },
+    "reference_metrics": null
+  }
+}

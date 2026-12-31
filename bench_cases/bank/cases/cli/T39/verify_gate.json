@@ -1,0 +1,139 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "recipes": {
+              "car": {
+                "wheel": 4,
+                "axle": 2
+              },
+              "wheel": {
+                "rim": 1,
+                "bolt": 5
+              }
+            },
+            "stock": {
+              "wheel": 3,
+              "bolt": 2
+            },
+            "orders": {
+              "car": 2
+            }
+          },
+          "answer": {
+            "make": {
+              "car": 2,
+              "wheel": 5
+            },
+            "buy": {
+              "axle": 4,
+              "bolt": 23,
+              "rim": 5
+            },
+            "left": {}
+          }
+        },
+        {
+          "payload": {
+            "recipes": {
+              "a": {
+                "b": 1
+              },
+              "b": {
+                "a": 1
+              }
+            },
+            "stock": {},
+            "orders": {
+              "a": 1
+            }
+          },
+          "answer": {
+            "cycle": [
+              "a",
+              "b",
+              "a"
+            ]
+          }
+        },
+        {
+          "payload": {
+            "recipes": {
+              "a": {
+                "b": 1
+              },
+              "b": {
+                "a": 1
+              }
+            },
+            "stock": {
+              "b": 1,
+              "x": 3
+            },
+            "orders": {
+              "a": 1
+            }
+          },
+          "answer": {
+            "make": {
+              "a": 1
+            },
+            "buy": {},
+            "left": {
+              "x": 3
+            }
+          }
+        },
+        {
+          "payload": {
+            "recipes": {
+              "m": {
+                "s": 10
+              },
+              "n": {
+                "s": 3
+              }
+            },
+            "stock": {
+              "s": 4
+            },
+            "orders": {
+              "m": 50000,
+              "n": 3
+            }
+          },
+          "answer": {
+            "make": {
+              "m": 50000,
+              "n": 3
+            },
+            "buy": {
+              "s": 500005
+            },
+            "left": {}
+          }
+        }
+      ]
+    }
+  }
+}

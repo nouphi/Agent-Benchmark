@@ -1,0 +1,67 @@
+{
+  "provenance_id": "ClassEval_18",
+  "provenance_dataset": "ClassEval",
+  "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+  "class_name": "CamelCaseMap",
+  "base_commit": null,
+  "evidence": {
+    "labels": [
+      "CE-REF"
+    ],
+    "kind": "reference_verified_locally",
+    "detail": "Canonical solution passed all 37 official unit tests locally under CPython 3.12.12 via separate solution module import."
+  },
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "solution.py"
+    ]
+  },
+  "official_test_code": "import unittest\n\n\nclass CamelCaseMapTestGetitem(unittest.TestCase):\n    def test_getitem_1(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        self.assertEqual(camelize_map.__getitem__('first_name'), 'John')\n\n    def test_getitem_2(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['last_name'] = 'Doe'\n        self.assertEqual(camelize_map.__getitem__('last_name'), 'Doe')\n\n    def test_getitem_3(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['age'] = 30\n        self.assertEqual(camelize_map.__getitem__('age'), 30)\n\n    def test_getitem_4(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        self.assertEqual(camelize_map.__getitem__('first_Name'), 'John')\n\n    def test_getitem_5(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        self.assertEqual(camelize_map.__getitem__('firstName'), 'John')\n\n\nclass CamelCaseMapTestSetitem(unittest.TestCase):\n    def test_setitem_1(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__setitem__('first_name', 'newname')\n        self.assertEqual(camelize_map['first_name'], 'newname')\n\n    def test_setitem_2(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__setitem__('first_name', 'John')\n        self.assertEqual(camelize_map['first_name'], 'John')\n\n    def test_setitem_3(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__setitem__('first_Name', 'newname')\n        self.assertEqual(camelize_map['first_name'], 'newname')\n\n    def test_setitem_4(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__setitem__('firstName', 'newname')\n        self.assertEqual(camelize_map['first_name'], 'newname')\n\n    def test_setitem_5(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__setitem__('first_name', '')\n        self.assertEqual(camelize_map['first_name'], '')\n\n\nclass CamelCaseMapTestDelitem(unittest.TestCase):\n    def test_delitem_1(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map['last_name'] = 'Doe'\n        camelize_map.__delitem__('first_name')\n        self.assertEqual(camelize_map['last_name'], 'Doe')\n\n    def test_delitem_2(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__delitem__('first_name')\n        self.assertEqual('first_name' in camelize_map, False)\n\n    def test_delitem_3(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__delitem__('first_Name')\n        self.assertEqual('first_name' in camelize_map, False)\n\n    def test_delitem_4(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__delitem__('firstName')\n        self.assertEqual('first_name' in camelize_map, False)\n\n    def test_delitem_5(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = ''\n        camelize_map.__delitem__('first_name')\n        self.assertEqual('first_name' in camelize_map, False)\n\n\nclass CamelCaseMapTestIter(unittest.TestCase):\n    def test_iter_1(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map['last_name'] = 'Doe'\n        camelize_map['age'] = 30\n        lst = ['firstName', 'lastName', 'age']\n        iter = camelize_map.__iter__()\n        i = 0\n        for key in iter:\n            self.assertEqual(key, lst[i])\n            i += 1\n\n    def test_iter_2(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['firstname'] = 'John'\n        camelize_map['lastname'] = 'Doe'\n        camelize_map['age'] = 30\n        lst = ['firstname', 'lastname', 'age']\n        iter = camelize_map.__iter__()\n        i = 0\n        for key in iter:\n            self.assertEqual(key, lst[i])\n            i += 1\n\n    def test_iter_3(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_Name'] = 'John'\n        camelize_map['last_Name'] = 'Doe'\n        camelize_map['age'] = 30\n        lst = ['firstName', 'lastName', 'age']\n        iter = camelize_map.__iter__()\n        i = 0\n        for key in iter:\n            self.assertEqual(key, lst[i])\n            i += 1\n\n    def test_iter_4(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_Name'] = 'John'\n        camelize_map['last_Name'] = 'Doe'\n        lst = ['firstName', 'lastName']\n        iter = camelize_map.__iter__()\n        i = 0\n        for key in iter:\n            self.assertEqual(key, lst[i])\n            i += 1\n\n    def test_iter_5(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_Name'] = 'John'\n        lst = ['firstName']\n        iter = camelize_map.__iter__()\n        i = 0\n        for key in iter:\n            self.assertEqual(key, lst[i])\n            i += 1\n\n\nclass CamelCaseMapTestLen(unittest.TestCase):\n    def test_len_1(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        self.assertEqual(camelize_map.__len__(), 1)\n\n    def test_len_2(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['last_name'] = 'Doe'\n        self.assertEqual(camelize_map.__len__(), 1)\n\n    def test_len_3(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['age'] = 30\n        self.assertEqual(camelize_map.__len__(), 1)\n\n    def test_len_4(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map['last_Name'] = 'Doe'\n        camelize_map['age'] = 30\n        self.assertEqual(camelize_map.__len__(), 3)\n\n    def test_len_5(self):\n        camelize_map = CamelCaseMap()\n        self.assertEqual(camelize_map.__len__(), 0)\n\n\nclass CamelCaseMapTestConvertKey(unittest.TestCase):\n    def test_convert_key_1(self):\n        camelize_map = CamelCaseMap()\n        self.assertEqual(camelize_map._convert_key('aaa_bbb'), 'aaaBbb')\n\n    def test_convert_key_2(self):\n        camelize_map = CamelCaseMap()\n        self.assertEqual(camelize_map._convert_key('first_name'), 'firstName')\n\n    def test_convert_key_3(self):\n        camelize_map = CamelCaseMap()\n        self.assertEqual(camelize_map._convert_key('last_name'), 'lastName')\n\n    def test_convert_key_4(self):\n        camelize_map = CamelCaseMap()\n        self.assertEqual(camelize_map._convert_key('ccc_ddd'), 'cccDdd')\n\n    def test_convert_key_5(self):\n        camelize_map = CamelCaseMap()\n        self.assertEqual(camelize_map._convert_key('eee_fff'), 'eeeFff')\n\n    def test_convert_key_6(self):\n        camelize_map = CamelCaseMap()\n        self.assertEqual(camelize_map._convert_key(1234), 1234)\n\n\nclass CamelCaseMapTestToCamelCase(unittest.TestCase):\n    def test_to_camel_case_1(self):\n        self.assertEqual(CamelCaseMap._to_camel_case('aaa_bbb'), 'aaaBbb')\n\n    def test_to_camel_case_2(self):\n        self.assertEqual(CamelCaseMap._to_camel_case('first_name'), 'firstName')\n\n    def test_to_camel_case_3(self):\n        self.assertEqual(CamelCaseMap._to_camel_case('last_name'), 'lastName')\n\n    def test_to_camel_case_4(self):\n        self.assertEqual(CamelCaseMap._to_camel_case('ccc_ddd'), 'cccDdd')\n\n    def test_to_camel_case_5(self):\n        self.assertEqual(CamelCaseMap._to_camel_case('eee_fff'), 'eeeFff')\n\n\nclass CamelCaseMapTest(unittest.TestCase):\n    def test_CamelCaseMap(self):\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        self.assertEqual(camelize_map.__getitem__('first_name'), 'John')\n\n        camelize_map = CamelCaseMap()\n        camelize_map['first_name'] = 'John'\n        camelize_map.__setitem__('first_name', 'newname')\n        self.assertEqual(camelize_map['first_name'], 'newname')",
+  "reference_metrics": {
+    "methods": 7,
+    "reference_loc": 28,
+    "official_test_count": 37
+  },
+  "local_reference_test_run": {
+    "task_id": "ClassEval_18",
+    "returncode": 0,
+    "ran": 37,
+    "expected": 37,
+    "ok": true,
+    "tail": [
+      "",
+      "OK"
+    ]
+  },
+  "verifier": {
+    "test_setup": "write 'from solution import *\\n' + official_test_code to test_official.py in a fresh verifier directory containing candidate solution.py",
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "unittest",
+      "test_official"
+    ],
+    "env": {
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "timeout_sec": 60,
+    "checks": {
+      "type": "unittest_stderr",
+      "require_returncode": 0,
+      "expected_test_count": 37,
+      "pattern": "Ran (\\d+) tests"
+    }
+  },
+  "runtime_family": "python3.12_classeval",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "unittest_stderr",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "ClassEval canonical solutions and skeletons preflighted locally by source author (CPython 3.12.12); re-verified in repackaging test."
+  }
+}

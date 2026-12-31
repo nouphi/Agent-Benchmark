@@ -1,0 +1,207 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "applicants": {
+              "a": [
+                "x",
+                "y"
+              ],
+              "b": [
+                "x"
+              ],
+              "c": [
+                "y"
+              ]
+            },
+            "hospitals": {
+              "x": [
+                1,
+                [
+                  "b",
+                  "a"
+                ]
+              ],
+              "y": [
+                1,
+                [
+                  "a",
+                  "c"
+                ]
+              ]
+            }
+          },
+          "answer": {
+            "matches": {
+              "x": [
+                "b"
+              ],
+              "y": [
+                "a"
+              ]
+            },
+            "unmatched": [
+              "c"
+            ],
+            "proposals": [
+              [
+                "a",
+                "x"
+              ],
+              [
+                "b",
+                "x"
+              ],
+              [
+                "c",
+                "y"
+              ],
+              [
+                "a",
+                "y"
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "applicants": {
+              "b": [
+                "x"
+              ],
+              "a": [
+                "x"
+              ]
+            },
+            "hospitals": {
+              "x": [
+                0,
+                [
+                  "b"
+                ]
+              ]
+            }
+          },
+          "answer": {
+            "matches": {
+              "x": []
+            },
+            "unmatched": [
+              "a",
+              "b"
+            ],
+            "proposals": [
+              [
+                "a",
+                "x"
+              ],
+              [
+                "b",
+                "x"
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "applicants": {
+              "n": []
+            },
+            "hospitals": {}
+          },
+          "answer": {
+            "matches": {},
+            "unmatched": [
+              "n"
+            ],
+            "proposals": []
+          }
+        },
+        {
+          "payload": {
+            "applicants": {
+              "c": [
+                "x",
+                "y"
+              ],
+              "b": [
+                "x",
+                "y"
+              ],
+              "a": [
+                "x",
+                "y"
+              ]
+            },
+            "hospitals": {
+              "x": [
+                2,
+                [
+                  "c",
+                  "a",
+                  "b"
+                ]
+              ],
+              "y": [
+                1,
+                [
+                  "a"
+                ]
+              ]
+            }
+          },
+          "answer": {
+            "matches": {
+              "x": [
+                "c",
+                "a"
+              ],
+              "y": []
+            },
+            "unmatched": [
+              "b"
+            ],
+            "proposals": [
+              [
+                "a",
+                "x"
+              ],
+              [
+                "b",
+                "x"
+              ],
+              [
+                "c",
+                "x"
+              ],
+              [
+                "b",
+                "y"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

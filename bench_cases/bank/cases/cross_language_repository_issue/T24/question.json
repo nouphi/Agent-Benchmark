@@ -1,0 +1,108 @@
+{
+  "id": "T24",
+  "title": "GsonBuilder built-in adapter override restrictions",
+  "title_source": "Derived for this canonical JSON (titles are not a field in the source manifests; based on report summary and class/provenance name).",
+  "language": "Java",
+  "category": "cross_language_repository_issue",
+  "track": "C_cross_language_repo",
+  "task_category": "Feature",
+  "difficulty_hint": "small real-repo fix (see curated prompt for complete contract)",
+  "evidence_label": "HV-S",
+  "evidence_labels_all": [
+    "HV-S"
+  ],
+  "prompt": "In this JSON library, `GsonBuilder` allows callers to override Gson's built-in adapters for `Object` or for `JsonElement` and its subtypes through `registerTypeAdapter` and `registerTypeHierarchyAdapter`. Overriding built-in `Object`/`JsonElement` adapters breaks internal assumptions and can cause incorrect serialization/deserialization.\n\nRequired behavior:\n1. `GsonBuilder.registerTypeAdapter(Type type, Object typeAdapter)` must throw `java.lang.IllegalArgumentException` with the exact message `\"Cannot override built-in adapter for \" + type` when `type` is `Object.class` or `JsonElement.class` (including `JsonElement` subclasses such as `JsonArray.class`). Tested types: `Object.class`, `JsonElement.class`, `JsonArray.class` (expected message strings use `type.toString()`, which for these classes is `\"class java.lang.Object\"`, `\"class com.google.gson.JsonElement\"`, `\"class com.google.gson.JsonArray\"`).\n2. `GsonBuilder.registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter)` must throw `IllegalArgumentException` with the exact message `\"Cannot override built-in adapter for \" + baseType` when `baseType` is `JsonElement.class` or a subclass of `JsonElement` (such as `JsonArray.class`). However, calling `registerTypeHierarchyAdapter(Object.class, ...)` with a valid type adapter MUST STILL BE ALLOWED and return the builder normally.\n3. The adapter argument passed in tests implements Gson's tree/type adapter interface (for example a `TypeAdapter` instance); keep existing argument validation for `typeAdapter` (it must still implement a supported adapter interface such as `TypeAdapter`, `JsonSerializer`, `JsonDeserializer`, or `InstanceCreator` as applicable).\n4. Keep the check scoped to type registration; `@JsonAdapter` behavior is unaffected. Update the relevant Javadoc `@throws IllegalArgumentException` documentation for these methods to document the restriction. Cloning a `GsonBuilder` (`gson.newBuilder()`) and registering ordinary type adapters (such as `int.class`) must continue to work normally.\n\nAllowed edits: Java source files under `gson/src/main/` only. Do not modify files under `gson/src/test/`, any `pom.xml`, or other build/config files.\n\nVisible regression check (JDK 11 and pre-populated offline Maven repository are provided; note that the current checkout's `GsonTest` contains an older test that registers `Object.class` directly and is updated during grading, so the visible check runs `GsonBuilderTest`):\n`mvn -o -B test -pl gson -Dtest=GsonBuilderTest`\n\nGeneral benchmark rules:\n- The workspace is already prepared with its required local runtime and dependencies. Work entirely inside the provided workspace directory; do not modify global or user-level configuration files, system settings, or files outside the workspace.\n- Do not use network access, external services, package downloads, or remote version-control history. Solve the task locally from the specification above and the existing source code using only standard built-in tools and the preinstalled project dependencies.\n- Do not modify tests, snapshots, or build/dependency configuration files. Only the allowed source scope listed above is collected for grading (temporary local scratch/cache folders such as `.bench-tmp` are ignored).\n- Write platform-independent code that runs on Windows, macOS, and Linux with the provided local runtime.",
+  "prompt_sha256": "a437d7d0d279f6af6b4ba0ef6de296f8de02d6f996f5d450d28bd8509d1d0ac4",
+  "prompt_utf8_bytes": 3370,
+  "num_turns": 1,
+  "followups": [],
+  "self_contained": false,
+  "self_contained_note": "NOT self-contained in JSON: requires external repository checkout at base_commit plus preinstalled dependencies/node_modules/offline Maven repo prepared into a clean template.",
+  "setup": {
+    "type": "repo_template",
+    "files": {},
+    "file_sha256": {},
+    "template": {
+      "repo_url": "https://github.com/google/gson",
+      "base_commit": "4dfae77af3d543bea2782f85a154cc070290f086"
+    },
+    "repo_url": "https://github.com/google/gson",
+    "base_commit": "4dfae77af3d543bea2782f85a154cc070290f086",
+    "requires_external_repo_download_at_build_time": true,
+    "requires_network_at_agent_run": false,
+    "requires_network_at_verify_run": false,
+    "requires_clean_template_for_verifier": true,
+    "notes": [
+      "Build phase is the ONLY phase allowed network access: fetch repo_url and checkout exact 40-char base_commit with core.autocrlf=false (LF line endings).",
+      "Export a clean source snapshot without .git (or squash to one root commit with no remotes/tags/branches/reflogs) into a read-only clean template directory named by task id.",
+      "Never run editable pip install pointing into a copied run workspace; use shared dependency-only virtualenvs and point PYTHONPATH (or workspace cwd for SymPy bin/test) at each run copy.",
+      "Warm dependency caches in a scratch build copy (Python wheelhouse + shared venv, Maven local repository via gold test run, or npm ci/node_modules from lockfile), then discard all compiled gold artifacts, .pyc, and Maven target/ from the frozen base template.",
+      "Before agent runs: copy clean template into a fresh isolated agent workspace, put runtime binaries/venv Scripts (or bin) and JDK bin on PATH in the child env only, and expose ONLY prompt + workspace to the agent.",
+      "For verification: verify_task copies the pristine clean template again into a separate temp verifier directory and copies ONLY candidate files matching verification.allowed_source.",
+      "Prompt states that the workspace is already prepared with runtime and dependencies; the runner MUST prepare that workspace from the prebuilt template before starting the agent. setup.files is empty because base source is not embedded in JSON."
+    ]
+  },
+  "environment": {
+    "language": "Java",
+    "runtime_family": "jdk11_maven",
+    "jdk": "Temurin or Amazon Corretto JDK 11",
+    "maven": "Apache Maven 3.9.x",
+    "notes": "Offline Maven (-o) with benchmark-owned settings.xml (-s) and pre-populated local repository (-Dmaven.repo.local). Standard mvn/mvn.cmd, never mvnd or update-alternatives.",
+    "base_commit_full": "4dfae77af3d543bea2782f85a154cc070290f086",
+    "repo_url": "https://github.com/google/gson",
+    "executable_kind": "maven",
+    "required_toolchains": [
+      "JDK 11 (Temurin or Corretto)",
+      "Apache Maven 3.9.x (mvn/mvn.cmd, not mvnd)",
+      "git CLI (verifier patch apply only)"
+    ],
+    "network_policy": "offline during agent execution and verification (Maven -o; no pip/npm downloads); network allowed only once during offline template build",
+    "env_note": "Verifier sets verification.verifier.env and clears host MAVEN_OPTS/MAVEN_ARGS/NODE_OPTIONS/PYTHONPATH; placeholders {verifier_dir}, {tmp_dir}, {m2_repo}, {maven_settings_xml} are resolved by verify_bench.py."
+  },
+  "visible_check": {
+    "executable_kind": "maven",
+    "args": [
+      "-o",
+      "-B",
+      "test",
+      "-pl",
+      "gson",
+      "-Dtest=GsonBuilderTest"
+    ],
+    "cwd": ".",
+    "env": {
+      "TZ": "UTC"
+    },
+    "maven_extra_note": "On Windows invoke mvn.cmd via cmd.exe /c or subprocess argv list; add -s <maven_settings_xml> -Dmaven.repo.local=<m2_repo> exactly as verifier does."
+  },
+  "provenance": {
+    "provenance_id": "google__gson-2479",
+    "provenance_dataset": "SWE-PolyBench_Verified",
+    "provenance_url": "https://huggingface.co/datasets/AmazonScience/SWE-PolyBench_Verified",
+    "public_manifest_mapping_id": "google__gson-2479",
+    "agent_visibility": "NEVER expose provenance IDs, dataset URLs, task titles (they reveal library/issue hints), or this provenance block to the evaluated agent; send only task.prompt."
+  },
+  "scoring": {
+    "score_type": "binary_pass_fail",
+    "pass_score": 1,
+    "fail_score": 0,
+    "verifier_measures_tokens": false,
+    "token_cost_measured_by": "External uniform LLM API gateway proxy (see top-level scoring metadata).",
+    "source_patch_stats": {
+      "source_files": {
+        "gson/src/main/java/com/google/gson/GsonBuilder.java": {
+          "add": 19,
+          "del": 0
+        }
+      },
+      "source_file_count": 1,
+      "source_added": 19,
+      "source_deleted": 0,
+      "all_modified_files": [
+        "UserGuide.md",
+        "gson/src/main/java/com/google/gson/GsonBuilder.java"
+      ]
+    },
+    "reference_metrics": null
+  }
+}

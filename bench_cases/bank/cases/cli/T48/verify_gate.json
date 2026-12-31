@@ -1,0 +1,286 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "before": [
+              "a",
+              "b",
+              "c"
+            ],
+            "after": [
+              "b",
+              "a",
+              "c"
+            ],
+            "costs": [
+              2,
+              2,
+              3,
+              1
+            ]
+          },
+          "answer": {
+            "cost": 1,
+            "script": "SK",
+            "spans": [
+              [
+                "S",
+                1
+              ],
+              [
+                "K",
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "before": [
+              "cat",
+              "cat"
+            ],
+            "after": [
+              "cat"
+            ],
+            "costs": [
+              1,
+              1,
+              2,
+              1
+            ]
+          },
+          "answer": {
+            "cost": 1,
+            "script": "DK",
+            "spans": [
+              [
+                "D",
+                1
+              ],
+              [
+                "K",
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "before": [],
+            "after": [
+              "1",
+              "2"
+            ],
+            "costs": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          "answer": {
+            "cost": 4,
+            "script": "II",
+            "spans": [
+              [
+                "I",
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "before": [
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c"
+            ],
+            "after": [
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a"
+            ],
+            "costs": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "answer": {
+            "cost": 2,
+            "script": "DKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKI",
+            "spans": [
+              [
+                "D",
+                1
+              ],
+              [
+                "K",
+                53
+              ],
+              [
+                "I",
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "before": [
+              "X"
+            ],
+            "after": [
+              "Y"
+            ],
+            "costs": [
+              1,
+              1,
+              3,
+              1
+            ]
+          },
+          "answer": {
+            "cost": 2,
+            "script": "DI",
+            "spans": [
+              [
+                "D",
+                1
+              ],
+              [
+                "I",
+                1
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

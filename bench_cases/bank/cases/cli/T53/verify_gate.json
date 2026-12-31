@@ -1,0 +1,228 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "capacity": 5,
+            "operations": [
+              [
+                "put",
+                "a",
+                3,
+                true
+              ],
+              [
+                "put",
+                "b",
+                2,
+                false
+              ],
+              [
+                "pin",
+                "a"
+              ],
+              [
+                "put",
+                "c",
+                3,
+                true
+              ],
+              [
+                "get",
+                "b"
+              ],
+              [
+                "unpin",
+                "a"
+              ],
+              [
+                "put",
+                "c",
+                4,
+                true
+              ],
+              [
+                "flush"
+              ]
+            ]
+          },
+          "answer": {
+            "hits": 1,
+            "misses": 0,
+            "rejected": [
+              3
+            ],
+            "writes": [
+              "a",
+              "c"
+            ],
+            "pages": [
+              [
+                "c",
+                4,
+                false,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "capacity": 2,
+            "operations": [
+              [
+                "get",
+                "q"
+              ],
+              [
+                "put",
+                "q",
+                1,
+                true
+              ],
+              [
+                "pin",
+                "q"
+              ],
+              [
+                "put",
+                "q",
+                2,
+                false
+              ]
+            ]
+          },
+          "answer": {
+            "hits": 0,
+            "misses": 1,
+            "rejected": [],
+            "writes": [],
+            "pages": [
+              [
+                "q",
+                2,
+                false,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "payload": {
+            "capacity": 0,
+            "operations": [
+              [
+                "put",
+                "a",
+                1,
+                true
+              ],
+              [
+                "unpin",
+                "a"
+              ]
+            ]
+          },
+          "answer": {
+            "hits": 0,
+            "misses": 0,
+            "rejected": [
+              0
+            ],
+            "writes": [],
+            "pages": []
+          }
+        },
+        {
+          "payload": {
+            "capacity": 3,
+            "operations": [
+              [
+                "put",
+                "a",
+                1,
+                true
+              ],
+              [
+                "put",
+                "b",
+                1,
+                true
+              ],
+              [
+                "put",
+                "c",
+                1,
+                true
+              ],
+              [
+                "get",
+                "a"
+              ],
+              [
+                "pin",
+                "b"
+              ],
+              [
+                "put",
+                "d",
+                2,
+                true
+              ],
+              [
+                "flush"
+              ],
+              [
+                "flush"
+              ]
+            ]
+          },
+          "answer": {
+            "hits": 1,
+            "misses": 0,
+            "rejected": [],
+            "writes": [
+              "c",
+              "a",
+              "b",
+              "d"
+            ],
+            "pages": [
+              [
+                "b",
+                1,
+                false,
+                1
+              ],
+              [
+                "d",
+                2,
+                false,
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

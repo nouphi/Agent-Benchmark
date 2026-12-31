@@ -1,0 +1,123 @@
+{
+  "provenance_id": "sympy__sympy-19637",
+  "provenance_dataset": "SWE-bench Verified",
+  "provenance_url": "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+  "repo_url": "https://github.com/sympy/sympy",
+  "base_commit": "63f8f465d48559fecb4e4bf3c48b75bf15a3e0ef",
+  "evidence": {
+    "labels": [
+      "F2.5"
+    ],
+    "kind": "direct_flash_solve",
+    "detail": "mini-swe-agent resolved flag in official SWE-bench/experiments run logs"
+  },
+  "difficulty_source": "<15 min fix",
+  "allowed_source": {
+    "mode": "prefix",
+    "prefixes": [
+      "sympy/"
+    ],
+    "forbidden_dir_names": [
+      "tests",
+      "__pycache__"
+    ]
+  },
+  "test_patch": "diff --git a/sympy/core/tests/test_sympify.py b/sympy/core/tests/test_sympify.py\n--- a/sympy/core/tests/test_sympify.py\n+++ b/sympy/core/tests/test_sympify.py\n@@ -512,6 +512,7 @@ def test_kernS():\n     assert kernS('(1-2.*(1-y)*x)') == 1 - 2.*x*(1 - y)\n     one = kernS('x - (x - 1)')\n     assert one != 1 and one.expand() == 1\n+    assert kernS(\"(2*x)/(x-1)\") == 2*x/(x-1)\n \n \n def test_issue_6540_6552():\n",
+  "source_patch_stats": {
+    "source_files": {
+      "sympy/core/sympify.py": {
+        "add": 3,
+        "del": 1
+      }
+    },
+    "source_file_count": 1,
+    "source_added": 3,
+    "source_deleted": 1,
+    "all_modified_files": [
+      "sympy/core/sympify.py"
+    ]
+  },
+  "f2p": [
+    "test_kernS"
+  ],
+  "p2p": [
+    "test_issue_3538",
+    "test_sympify1",
+    "test_sympify_Fraction",
+    "test_sympify_gmpy",
+    "test_sympify_mpmath",
+    "test_sympify2",
+    "test_sympify3",
+    "test_sympify_keywords",
+    "test_sympify_float",
+    "test_sympify_bool",
+    "test_sympyify_iterables",
+    "test_issue_16859",
+    "test_sympify4",
+    "test_sympify_text",
+    "test_sympify_function",
+    "test_sympify_poly",
+    "test_sympify_factorial",
+    "test_sage",
+    "test_issue_3595",
+    "test_lambda",
+    "test_lambda_raises",
+    "test_sympify_raises",
+    "test__sympify",
+    "test_sympifyit",
+    "test_int_float",
+    "test_issue_4133",
+    "test_issue_3982",
+    "test_S_sympify",
+    "test_issue_4788",
+    "test_issue_4798_None",
+    "test_issue_3218",
+    "test_issue_4988_builtins",
+    "test_geometry",
+    "test_issue_6540_6552",
+    "test_issue_6046",
+    "test_issue_8821_highprec_from_str",
+    "test_Range",
+    "test_sympify_set",
+    "test_issue_5939",
+    "test_issue_16759"
+  ],
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "bin/test",
+      "-C",
+      "--verbose",
+      "sympy/core/tests/test_sympify.py"
+    ],
+    "env": {
+      "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "{verifier_dir}",
+      "TMP": "{tmp_dir}",
+      "TEMP": "{tmp_dir}",
+      "TMPDIR": "{tmp_dir}"
+    },
+    "timeout_sec": 300,
+    "checks": {
+      "type": "sympy_bin_test",
+      "require_returncode": 0,
+      "f2p_names": [
+        "test_kernS"
+      ],
+      "note": "F2P bare function names must appear in verbose stdout/stderr; whole target test file must pass (exit 0)."
+    },
+    "test_patch_application": "apply test_patch in fresh verifier copy via git apply --whitespace=nowarn (argv list, cwd=verifier_dir) after copying candidate allowed source files"
+  },
+  "runtime_family": "python3.9_sympy",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "sympy_bin_test",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "Source report states these 20 repo tasks were NOT run natively in the author research sandbox (missing CPython 3.9 and/or JDK/Maven); gold 3/3 and base-fail preflight on target OS are mandatory before freezing."
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "runtime_family": "python3.12_cli",
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "pipeline/__init__.py",
+      "pipeline/__main__.py",
+      "pipeline/store.py",
+      "pipeline/domain.py"
+    ]
+  },
+  "verifier": {
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "pipeline"
+    ],
+    "env": {},
+    "timeout_sec": 30,
+    "checks": {
+      "type": "cli_replay",
+      "cases": [
+        {
+          "payload": {
+            "rules": [
+              [
+                "**",
+                0,
+                "drop"
+              ],
+              [
+                "logs/**",
+                0,
+                "keep"
+              ],
+              [
+                "logs/*",
+                0,
+                "move"
+              ]
+            ],
+            "paths": [
+              "logs",
+              "logs/a",
+              "logs/x/y",
+              "z"
+            ]
+          },
+          "answer": {
+            "decisions": [
+              [
+                "keep",
+                1
+              ],
+              [
+                "move",
+                2
+              ],
+              [
+                "keep",
+                1
+              ],
+              [
+                "drop",
+                0
+              ]
+            ],
+            "unused": []
+          }
+        },
+        {
+          "payload": {
+            "rules": [],
+            "paths": [
+              "x",
+              "A"
+            ]
+          },
+          "answer": {
+            "decisions": [
+              [
+                "keep",
+                null
+              ],
+              [
+                "keep",
+                null
+              ]
+            ],
+            "unused": []
+          }
+        },
+        {
+          "payload": {
+            "rules": [
+              [
+                "a/**/**/c",
+                1,
+                "x"
+              ],
+              [
+                "a/*/c",
+                1,
+                "y"
+              ],
+              [
+                "a/*/c",
+                1,
+                "z"
+              ]
+            ],
+            "paths": [
+              "a/c",
+              "a/b/c",
+              "A/c"
+            ]
+          },
+          "answer": {
+            "decisions": [
+              [
+                "x",
+                0
+              ],
+              [
+                "z",
+                2
+              ],
+              [
+                "keep",
+                null
+              ]
+            ],
+            "unused": [
+              1
+            ]
+          }
+        },
+        {
+          "payload": {
+            "rules": [
+              [
+                "**/b/**",
+                2,
+                "hold"
+              ],
+              [
+                "a/b",
+                1,
+                "drop"
+              ],
+              [
+                "**/**/**/**/z",
+                9,
+                "drop"
+              ]
+            ],
+            "paths": [
+              "b",
+              "a/b",
+              "x/b/c",
+              "q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q/q"
+            ]
+          },
+          "answer": {
+            "decisions": [
+              [
+                "hold",
+                0
+              ],
+              [
+                "hold",
+                0
+              ],
+              [
+                "hold",
+                0
+              ],
+              [
+                "keep",
+                null
+              ]
+            ],
+            "unused": [
+              1,
+              2
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "provenance_id": "ClassEval_80",
+  "provenance_dataset": "ClassEval",
+  "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+  "class_name": "SQLQueryBuilder",
+  "base_commit": null,
+  "evidence": {
+    "labels": [
+      "CE-REF"
+    ],
+    "kind": "reference_verified_locally",
+    "detail": "Canonical solution passed all 25 official unit tests locally under CPython 3.12.12 via separate solution module import."
+  },
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "solution.py"
+    ]
+  },
+  "official_test_code": "import unittest\n\n\nclass SQLQueryBuilderTestSelect(unittest.TestCase):\n    def test_select_1(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('users', [\"id\", \"name\"], {'age': 30}),\n            \"SELECT id, name FROM users WHERE age='30'\"\n        )\n\n    def test_select_2(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('students', [\"id\", \"name\"], {'age': 18}),\n            \"SELECT id, name FROM students WHERE age='18'\"\n        )\n\n    def test_select_3(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('items', [\"id\", \"name\"], {'price': 1.0}),\n            \"SELECT id, name FROM items WHERE price='1.0'\"\n        )\n\n    def test_select_4(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('users', [\"id\"], {'age': 30}),\n            \"SELECT id FROM users WHERE age='30'\"\n        )\n\n    def test_select_5(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('users', [\"name\"], {'age': 30}),\n            \"SELECT name FROM users WHERE age='30'\"\n        )\n\n    def test_select_6(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('users', [\"name\"]),\n            \"SELECT name FROM users\"\n        )\n\n    def test_select_7(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('users', \"*\"),\n            \"SELECT * FROM users\"\n        )\n\n\nclass SQLQueryBuilderTestInsert(unittest.TestCase):\n    def test_insert_1(self):\n        self.assertEqual(\n            SQLQueryBuilder.insert('users', {'name': 'Tom', 'age': 30}),\n            \"INSERT INTO users (name, age) VALUES ('Tom', '30')\"\n        )\n\n    def test_insert_2(self):\n        self.assertEqual(\n            SQLQueryBuilder.insert('students', {'name': 'Tom', 'age': 18}),\n            \"INSERT INTO students (name, age) VALUES ('Tom', '18')\"\n        )\n\n    def test_insert_3(self):\n        self.assertEqual(\n            SQLQueryBuilder.insert('items', {'name': 'apple', 'price': 1.0}),\n            \"INSERT INTO items (name, price) VALUES ('apple', '1.0')\"\n        )\n\n    def test_insert_4(self):\n        self.assertEqual(\n            SQLQueryBuilder.insert('users', {'name': 'Tom'}),\n            \"INSERT INTO users (name) VALUES ('Tom')\"\n        )\n\n    def test_insert_5(self):\n        self.assertEqual(\n            SQLQueryBuilder.insert('users', {'name': 'Tom', 'age': 30, 'region': 'USA'}),\n            \"INSERT INTO users (name, age, region) VALUES ('Tom', '30', 'USA')\"\n        )\n\n\nclass SQLQueryBuilderTestDetele(unittest.TestCase):\n    def test_delete_1(self):\n        self.assertEqual(\n            SQLQueryBuilder.delete('users', {'name': 'Tom'}),\n            \"DELETE FROM users WHERE name='Tom'\"\n        )\n\n    def test_delete_2(self):\n        self.assertEqual(\n            SQLQueryBuilder.delete('students', {'name': 'Tom'}),\n            \"DELETE FROM students WHERE name='Tom'\"\n        )\n\n    def test_delete_3(self):\n        self.assertEqual(\n            SQLQueryBuilder.delete('items', {'name': 'apple'}),\n            \"DELETE FROM items WHERE name='apple'\"\n        )\n\n    def test_delete_4(self):\n        self.assertEqual(\n            SQLQueryBuilder.delete('items', {'name': 'aaa'}),\n            \"DELETE FROM items WHERE name='aaa'\"\n        )\n\n    def test_delete_5(self):\n        self.assertEqual(\n            SQLQueryBuilder.delete('items', {'name': 'bbb'}),\n            \"DELETE FROM items WHERE name='bbb'\"\n        )\n\n    def test_delete_6(self):\n        self.assertEqual(\n            SQLQueryBuilder.delete('items'),\n            \"DELETE FROM items\"\n        )\n\n\nclass SQLQueryBuilderTestUpdate(unittest.TestCase):\n    def test_update_1(self):\n        self.assertEqual(\n            SQLQueryBuilder.update('users', {'age': 35}, {'name': 'Tom'}),\n            \"UPDATE users SET age='35' WHERE name='Tom'\"\n        )\n\n    def test_update_2(self):\n        self.assertEqual(\n            SQLQueryBuilder.update('students', {'age': 18}, {'name': 'Tom'}),\n            \"UPDATE students SET age='18' WHERE name='Tom'\"\n        )\n\n    def test_update_3(self):\n        self.assertEqual(\n            SQLQueryBuilder.update('items', {'price': 1.0}, {'name': 'apple'}),\n            \"UPDATE items SET price='1.0' WHERE name='apple'\"\n        )\n\n    def test_update_4(self):\n        self.assertEqual(\n            SQLQueryBuilder.update('items', {'price': 1.0}, {'name': 'aaa'}),\n            \"UPDATE items SET price='1.0' WHERE name='aaa'\"\n        )\n\n    def test_update_5(self):\n        self.assertEqual(\n            SQLQueryBuilder.update('items', {'price': 1.0}, {'name': 'bbb'}),\n            \"UPDATE items SET price='1.0' WHERE name='bbb'\"\n        )\n\n    def test_update_6(self):\n        self.assertEqual(\n            SQLQueryBuilder.update('items', {'price': 1.0}),\n            \"UPDATE items SET price='1.0'\"\n        )\n\n\nclass SQLQueryBuilderTestMain(unittest.TestCase):\n    def test_main(self):\n        self.assertEqual(\n            SQLQueryBuilder.select('users', [\"id\", \"name\"], {'age': 30}),\n            \"SELECT id, name FROM users WHERE age='30'\"\n        )\n        self.assertEqual(\n            SQLQueryBuilder.insert('users', {'name': 'Tom', 'age': 30}),\n            \"INSERT INTO users (name, age) VALUES ('Tom', '30')\"\n        )\n        self.assertEqual(\n            SQLQueryBuilder.delete('users', {'name': 'Tom'}),\n            \"DELETE FROM users WHERE name='Tom'\"\n        )\n        self.assertEqual(\n            SQLQueryBuilder.update('users', {'age': 35}, {'name': 'Tom'}),\n            \"UPDATE users SET age='35' WHERE name='Tom'\"\n        )",
+  "reference_metrics": {
+    "methods": 4,
+    "reference_loc": 31,
+    "official_test_count": 25
+  },
+  "local_reference_test_run": {
+    "task_id": "ClassEval_80",
+    "returncode": 0,
+    "ran": 25,
+    "expected": 25,
+    "ok": true,
+    "tail": [
+      "",
+      "OK"
+    ]
+  },
+  "verifier": {
+    "test_setup": "write 'from solution import *\\n' + official_test_code to test_official.py in a fresh verifier directory containing candidate solution.py",
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "unittest",
+      "test_official"
+    ],
+    "env": {
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "timeout_sec": 60,
+    "checks": {
+      "type": "unittest_stderr",
+      "require_returncode": 0,
+      "expected_test_count": 25,
+      "pattern": "Ran (\\d+) tests"
+    }
+  },
+  "runtime_family": "python3.12_classeval",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "unittest_stderr",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "ClassEval canonical solutions and skeletons preflighted locally by source author (CPython 3.12.12); re-verified in repackaging test."
+  }
+}

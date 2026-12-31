@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and preflight native toolchains and clean base templates for bench_cases/bench_questions.json.
+"""Build and preflight native toolchains and clean base templates for the bench bank in bench_cases/bank.
 
 Network is used ONLY here (build phase).  After this script succeeds, agent execution
 and verification run fully offline with respect to task dependencies.
@@ -23,7 +23,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from bench_config import parse_settings
+from bench_config import load_question_bank, parse_settings
 from reset_env import clean_batch, expected_reference_failure, task_digest
 from verify_bench import apply_git_patch, verify_task
 
@@ -109,7 +109,7 @@ class EnvBuilder:
     def __init__(self, root: Path, questions_path: Path):
         self.root = root.resolve()
         self.questions_path = questions_path.resolve()
-        self.data = json.loads(self.questions_path.read_text(encoding="utf-8"))
+        self.data = load_question_bank(self.questions_path)
         self.tasks = {t["id"]: t for t in self.data["tasks"]}
         self.venv_sympy = self.root / "venv_sympy"
         self.venv_pytest = self.root / "venv_pytest"

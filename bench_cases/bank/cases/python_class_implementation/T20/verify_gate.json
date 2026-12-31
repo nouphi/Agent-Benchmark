@@ -1,0 +1,67 @@
+{
+  "provenance_id": "ClassEval_97",
+  "provenance_dataset": "ClassEval",
+  "provenance_url": "https://github.com/ClassEval-100/ClassEval",
+  "class_name": "Words2Numbers",
+  "base_commit": null,
+  "evidence": {
+    "labels": [
+      "CE-REF"
+    ],
+    "kind": "reference_verified_locally",
+    "detail": "Canonical solution passed all 13 official unit tests locally under CPython 3.12.12 via separate solution module import."
+  },
+  "allowed_source": {
+    "mode": "files",
+    "files": [
+      "solution.py"
+    ]
+  },
+  "official_test_code": "import unittest\n\n\nclass Words2NumbersTestText2Int(unittest.TestCase):\n    def test_text2int(self):\n        w2n = Words2Numbers()\n        self.assertEqual(w2n.text2int(\"thirty-two\"), \"32\")\n\n    def test_text2int2(self):\n        w2n = Words2Numbers()\n        self.assertEqual(w2n.text2int(\"one hundred and twenty-three\"), \"123\")\n\n    def test_text2int3(self):\n        w2n = Words2Numbers()\n        self.assertEqual(w2n.text2int(\"two thousand and nineteen\"), \"2019\")\n\n    def test_text2int4(self):\n        w2n = Words2Numbers()\n        self.assertEqual(w2n.text2int(\"one hundred and one\"), \"101\")\n\n    def test_text2int5(self):\n        w2n = Words2Numbers()\n        self.assertEqual(w2n.text2int(\"one million and eleven\"), \"1000011\")\n\n    def test_text2int6(self):\n        w2n = Words2Numbers()\n        self.assertEqual(w2n.text2int(\"one million one hundred sixty-ninth\"), \"1000169\")\n\nclass Words2NumbersTestIsValidInput(unittest.TestCase):\n    def test_is_valid_input(self):\n        w2n = Words2Numbers()\n        self.assertTrue(w2n.is_valid_input(\"twenty-five thousand three hundred and forty-two\"))\n\n    def test_is_valid_input2(self):\n        w2n = Words2Numbers()\n        self.assertTrue(w2n.is_valid_input(\"second hundred and third\"))\n\n    def test_is_valid_input3(self):\n        w2n = Words2Numbers()\n        self.assertTrue(w2n.is_valid_input(\"twenty-fifth thousand three hundred and forty-second\"))\n\n    def test_is_valid_input4(self):\n        w2n = Words2Numbers()\n        self.assertFalse(w2n.is_valid_input(\"eleventy thousand and five\"))\n\n    def test_is_valid_input5(self):\n        w2n = Words2Numbers()\n        self.assertTrue(w2n.is_valid_input(\"seventy two thousand and hundred eleven\"))\n\n    def test_is_valid_input6(self):\n        w2n = Words2Numbers()\n        self.assertTrue(w2n.is_valid_input(\"fifteenth hundred\"))\n\nclass  Words2NumbersTestMain(unittest.TestCase):\n    def test_main(self):\n        w2n = Words2Numbers()\n        self.assertEqual(w2n.is_valid_input(\"seventy two thousand and hundred eleven\"), True)\n        self.assertEqual(w2n.text2int(\"seventy two thousand and hundred eleven\"), \"72011\")",
+  "reference_metrics": {
+    "methods": 2,
+    "reference_loc": 74,
+    "official_test_count": 13
+  },
+  "local_reference_test_run": {
+    "task_id": "ClassEval_97",
+    "returncode": 0,
+    "ran": 13,
+    "expected": 13,
+    "ok": true,
+    "tail": [
+      "",
+      "OK"
+    ]
+  },
+  "verifier": {
+    "test_setup": "write 'from solution import *\\n' + official_test_code to test_official.py in a fresh verifier directory containing candidate solution.py",
+    "executable_kind": "python_venv",
+    "args": [
+      "-m",
+      "unittest",
+      "test_official"
+    ],
+    "env": {
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "timeout_sec": 60,
+    "checks": {
+      "type": "unittest_stderr",
+      "require_returncode": 0,
+      "expected_test_count": 13,
+      "pattern": "Ran (\\d+) tests"
+    }
+  },
+  "runtime_family": "python3.12_classeval",
+  "execution_policy": {
+    "strategy": "fresh_clean_base_copy_plus_allowed_candidate_source_plus_hidden_tests",
+    "comparison_mode": "exit_code_plus_structured_test_results",
+    "bitwise_stdout_comparison": false,
+    "candidate_deletions_applied": false,
+    "check_type": "unittest_stderr",
+    "preflight_required_on_host_os": true,
+    "source_local_preflight_status": "ClassEval canonical solutions and skeletons preflighted locally by source author (CPython 3.12.12); re-verified in repackaging test."
+  }
+}
