@@ -1,4 +1,4 @@
-> Historical reference. For the current Windows benchmark, task counts and commands, see [README.md](README.md).
+> Historical reference. For the current Windows benchmark, task counts and commands, see [README.md](README.md). The portable manifests now live under [bench_cases/](bench_cases/README.md).
 
 # Medium-Size, Pure-Logic Coding Benchmark Problems for Comparing Agent Token Cost
 

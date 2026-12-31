@@ -1,7 +1,7 @@
 # Portable defaults. Put machine-specific changes in benchmark.local.toml.
 # Paths start at the benchmark checkout unless a different base is noted.
 [paths]
-questions = "bench_questions.json"
+questions = "bench_cases/bench_questions.json"
 env_root = ".be"
 results_root = "bench_results"
 test_venv = ".venv"

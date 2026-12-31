@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and preflight native toolchains and clean base templates for bench_questions.json.
+"""Build and preflight native toolchains and clean base templates for bench_cases/bench_questions.json.
 
 Network is used ONLY here (build phase).  After this script succeeds, agent execution
 and verification run fully offline with respect to task dependencies.

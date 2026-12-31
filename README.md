@@ -2,7 +2,7 @@
 
 Run one or two installed coding clients on the same tasks through a single Kimix recording relay. The default clients are Kimix and Nouphi Dev. Use a dry run to inspect the commands and a local mock to exercise the actual clients without provider traffic.
 
-**A fresh clone needs a trusted copy of `bench_questions.json`.** It contains private tests and reference solutions and is excluded from Git. The public manifest only documents the original corpus. Restore the private bank before running the suite.
+**The bench cases are tracked under `bench_cases/`.** `bench_cases/bench_questions.json` is the canonical evaluator-only task bank; it contains private tests and reference solutions, so never expose it to measured agents or client prompts. The frozen public/private manifests document the original corpus for T01–T30. A fresh clone already contains the case data needed to prepare and run the suite; generated toolchains and templates are rebuilt locally under `.be/`.
 
 ## Configure the checkout
 
@@ -16,7 +16,7 @@ Use Windows x64, Python 3.12 or later for the runner (tested with 3.15), uv, Git
 | `agents.nouphi.repo` | `../nouphi/dev` with `src/backend/dev/cli/bin/Release/net11.0/Nouphi.Dev.Cli.exe` |
 | `middle.repo` | Follows the Kimix repo unless pinned separately |
 | `paths.provider_config` | `../k32.json`, model alias `k32` |
-| `paths.questions` | `bench_questions.json` |
+| `paths.questions` | `bench_cases/bench_questions.json` |
 | `paths.env_root`, `paths.test_venv`, `paths.results_root` | `.be`, `.venv`, `bench_results` |
 
 Put machine-specific overrides in **`benchmark.local.toml`**. Only include changed keys. The runner reads the defaults, then one override file, then explicit command-line options. `-Config` or `--config` selects that file ahead of `BENCH_CONFIG` and the automatic local file. Use trusted files only. Keep provider credentials in a separate private JSON file outside the checkout. Keep all generated paths inside the checkout, use separate environment and results directories, and add any custom state directories to local Git excludes.
@@ -108,7 +108,7 @@ There are **54 tasks, 52 runnable**. T01 and T08 fail their own reference checks
 
 The new projects combine a distinct algorithm with a file-based interface. Examples include dispatching build jobs, reconciling late price corrections, resolving dependency cycles, matching placements, and reconstructing damaged telemetry. Each workspace includes a Python package, a visible sample and a smoke script. Evaluation exercises recursive input, revision ordering, atomic failure behavior, incremental updates, deletion, replay, semantic diffs and state validation in subprocesses. The evaluator compares outputs outside the candidate process. No browser, desktop automation, media processing, external service or system setting is needed.
 
-Only `bench_questions.json` is canonical. It is evaluator-only. The two older public/private manifests, reference verifier and source research document are frozen provenance for T01–T30. They do not contain the extension. Never paste a private task object into a client prompt.
+Only `bench_cases/bench_questions.json` is canonical. It is evaluator-only and tracked for cross-machine portability. The two older manifests under `bench_cases/`, the reference verifier and the source research document are frozen provenance for T01–T30. They do not contain the extension. Never paste a private task object into a client prompt.
 
 ## Execution and isolation
 
@@ -126,8 +126,14 @@ Total tokens equal prompt plus completion. Cache reads are already part of promp
 
 ## Local Git repository
 
-The [ignore rules](.gitignore) exclude generated runs, environments, caches, transcripts, credential files and JSON by default. The only JSON exception is the frozen public task list. The canonical `bench_questions.json` contains private tests and reference solutions. Keep a separate private backup. To run from a new checkout, restore that file from a trusted copy before preparation. The old `benchmark_verifier_private.json` is also local and is unnecessary for running the current suite.
+The [ignore rules](.gitignore) exclude generated runs, environments, caches, transcripts, credential files and JSON by default. The portable benchmark case bundle under `bench_cases/` is the tracked JSON exception, so a fresh clone on another computer or platform contains the same task data:
 
-Keep live provider files outside the repository. Use `git status --short --untracked-files=all` and `git check-ignore -v -- <path>` before staging changes. Never force-add secrets, raw logs or the private task bank. The default `bench_results/` and `.be/` directories and root-level `benchmark.*.toml` overrides are ignored. Ignore rules do not censor tracked files or remove old Git objects.
+- `bench_cases/bench_questions.json` — canonical 54-task evaluator bank (private tests and gold solutions; never expose to measured agents).
+- `bench_cases/benchmark_tasks_public.json` — frozen public manifest for T01–T30.
+- `bench_cases/benchmark_verifier_private.json` — frozen private manifest for T01–T30; not needed for the current suite.
+
+Keep generated `.be/` toolchains and templates, `bench_results/`, logs and machine-specific `benchmark.*.toml` overrides ignored.
+
+Keep live provider files outside the repository. Use `git status --short --untracked-files=all` and `git check-ignore -v -- <path>` before staging changes. Never force-add secrets, raw logs or generated artifacts; the tracked `bench_cases/` JSON is the only intentional JSON exception. The default `bench_results/` and `.be/` directories and root-level `benchmark.*.toml` overrides are ignored. Ignore rules do not censor tracked files or remove old Git objects.
 
 The runner sets a Git discovery ceiling for each agent. An empty marker in the disposable parent keeps project scanners from loading evaluator skills. The task directory has no Git metadata. The verifier applies patches inside its scratch copy with command-local line-ending handling. These measures leave the user's Git configuration unchanged.

@@ -31,12 +31,13 @@ analysis_tables.md
 *.db-*
 *.sqlite*
 
-# JSON is private by default, including arbitrary provider filenames,
-# bench_questions.json, benchmark_verifier_private.json and generated plans.
+# JSON is private by default, including arbitrary provider filenames and
+# generated plans. The portable benchmark cases live under bench_cases/ and
+# are tracked intentionally so every checkout has the same task data.
 *.json
 *.jsonc
 *.json5
-!/benchmark_tasks_public.json
+!/bench_cases/*.json
 .env
 .env.*
 *.env

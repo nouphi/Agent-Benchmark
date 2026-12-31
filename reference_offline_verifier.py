@@ -39,8 +39,8 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-DEFAULT_PRIVATE = Path(__file__).with_name('benchmark_verifier_private.json')
-DEFAULT_PUBLIC = Path(__file__).with_name('benchmark_tasks_public.json')
+DEFAULT_PRIVATE = Path(__file__).with_name('bench_cases') / 'benchmark_verifier_private.json'
+DEFAULT_PUBLIC = Path(__file__).with_name('bench_cases') / 'benchmark_tasks_public.json'
 
 
 def _resolve_template_value(v, verifier_dir, tmp_dir, cfg):
