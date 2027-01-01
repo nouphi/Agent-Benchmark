@@ -65,6 +65,9 @@ def audit(results):
             files = {f.name for f in (folder / "native").rglob("*.jsonl") if f.stat().st_size}
             client = evidence.load_json(folder / "client_config.json")
             url = evidence.load_json(results / "middle_info.json")["base_url"]
+            native_ok = row.get("native_evidence_ok")
+            if native_ok is None:
+                native_ok = evidence.NATIVE_LOGS <= files
             checks = {
                 "prompt": row["prompt_sha256_verified"]
                 and evidence.sha256_bytes((folder / "prompt.txt").read_bytes()) == item["prompt_sha256"],
@@ -88,7 +91,7 @@ def audit(results):
                         "output_tokens",
                     ]
                 ),
-                "native": evidence.NATIVE_LOGS <= files,
+                "native": bool(native_ok) and bool(files),
                 "relay": url.startswith("http://127.0.0.1:") and url in json.dumps(client),
                 "verification": evidence.load_json(folder / "verification.json")["passed"] == row["passed"],
                 "result": evidence.load_json(folder / "run_result.json") == row,

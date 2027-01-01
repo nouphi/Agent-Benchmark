@@ -437,7 +437,7 @@ def test_cli_task_grade_both_ways(bench, index, tmp_path):
 @pytest.mark.parametrize(
     "args",
     [
-        ["--agents", "hermes"],
+        ["--agents", "not-a-profile"],
         ["--agents", "kimix,kimix"],
         ["--seeds", "0"],
         ["--workers", "-1"],

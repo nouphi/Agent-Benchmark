@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_CONFIG = HERE / "benchmark.toml"
 LOCAL_CONFIG = HERE / "benchmark.local.toml"
 BUILTIN_AGENTS = ("kimix", "nouphi")
+ADAPTER_IDS = BUILTIN_AGENTS + ("opencode", "omp", "hermes", "deepseek-harness")
 
 
 def local_path(path: Path) -> Path:
@@ -159,7 +160,7 @@ def _target(name, raw, defaults, timeout, cli_timeout):
     ):
         raise ValueError(f"Invalid agent ID: {name}")
     adapter = raw.get("adapter")
-    if adapter not in BUILTIN_AGENTS or (name in BUILTIN_AGENTS and name != adapter):
+    if adapter not in ADAPTER_IDS or (name in ADAPTER_IDS and name != adapter):
         raise ValueError(f"Invalid or missing adapter for {name}")
     common = {"timeout", "max_context_size", "thinking", "thinking_effort", "reasoning_key"}
     _table(raw, f"agents.{name}", defaults[adapter].keys() | common)

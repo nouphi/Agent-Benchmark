@@ -59,7 +59,11 @@ class MockLLMState:
             for req in schema.get("required") or []:
                 if req not in arguments:
                     arguments[req] = (
-                        cmd_val if req in ("cmd", "command") else 10000 if "timeout" in req else ""
+                        cmd_val
+                        if req in ("cmd", "command")
+                        else 10000
+                        if "timeout" in req
+                        else "bench"
                     )
             args_json = json.dumps(arguments)
             tc_id = f"call_mock_{uuid.uuid4().hex[:10]}"

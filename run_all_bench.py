@@ -272,14 +272,20 @@ def run_agent(item, task, args, runtime, client, middle, model):
             err_path=dest / "agent_stderr.log",
         )
         result["process"] = proc
-        result["native_history"] = archive_native(client.native_dir(workspace, home), dest / "native")
+        if hasattr(client, "finalize"):
+            client.finalize(workspace, home, env, dest, result)
+        suffixes = getattr(client, "archive_suffixes", (".jsonl", ".json", ".log"))
+        result["native_history"] = archive_native(
+            client.native_dir(workspace, home), dest / "native", suffixes
+        )
         result["mock_marker"] = (workspace / "mock_bench_marker.txt").is_file() if args.mock_backend else None
         result.update(record_session(middle, offsets, prompt, dest, proc))
         if proc["timed_out"] or proc["returncode"]:
             raise RuntimeError(f"Agent process failed, rc={proc['returncode']} timeout={proc['timed_out']}")
-        native = {Path(f).name for f in result["native_history"] if (dest / "native" / f).stat().st_size}
-        if not NATIVE_LOGS <= native:
-            raise RuntimeError("Missing native wire, context or history")
+        native_missing = client.check_native(dest / "native", result)
+        result["native_evidence_ok"] = not native_missing
+        if native_missing:
+            raise RuntimeError(f"Missing native wire, context or history: {native_missing}")
         if args.mock_backend and args.mock_tool_calls and not result["mock_marker"]:
             raise RuntimeError("Mock shell marker missing")
         if not (

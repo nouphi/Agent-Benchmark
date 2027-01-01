@@ -159,3 +159,6 @@ temp/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local third-party agent builds (cloned upstream checkouts)
+/clients/

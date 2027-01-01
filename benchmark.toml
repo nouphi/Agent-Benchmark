@@ -45,6 +45,34 @@ args = ["--json"]
 probe_timeout = 30
 session_timeout = 30
 
+[agents.opencode]
+adapter = "opencode"
+label = "OpenCode"
+repo = "clients/opencode"
+executable = "packages/cli/dist/cli-windows-x64/bin/opencode.exe"
+args = []
+
+[agents.omp]
+adapter = "omp"
+label = "Oh My Pi"
+repo = "clients/oh-my-pi"
+executable = "packages/coding-agent/dist/omp.exe"
+args = []
+
+[agents.hermes]
+adapter = "hermes"
+label = "Hermes"
+repo = "../Hermes-CN-Desktop/hermes_backend"
+executable = ".venv/Scripts/hermes.exe"
+args = []
+
+[agents.deepseek-harness]
+adapter = "deepseek-harness"
+label = "DeepSeek Harness"
+repo = "clients/deepseek-harness"
+executable = "apps/cli/src/bin.ts"
+args = []
+
 # Optional keys on either profile. Omitted model settings follow the provider.
 # timeout = 900
 # max_context_size = 128000

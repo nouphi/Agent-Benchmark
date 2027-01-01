@@ -315,7 +315,9 @@ def record_session(middle, offsets, prompt, result_dir, process):
     save_json(result_dir / "analyze_profile.json", profile)
     (result_dir / "analyze_profile.md").write_text(extra["markdown"], encoding="utf-8")
     verbatim = any(
-        m.get("role") == "user" and flatten_content(m.get("content")) == prompt
+        m.get("role") == "user"
+        and (text := flatten_content(m.get("content"))) is not None
+        and (text == prompt or (bool(prompt) and prompt in text))
         for r in records
         if r.get("type") == "request"
         for m in r["body"].get("messages", [])
